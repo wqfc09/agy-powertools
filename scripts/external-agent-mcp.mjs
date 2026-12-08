@@ -16,6 +16,9 @@ import {
   parseExternalTarget,
   resolveParentConversationId
 } from '../lib/external-agent.mjs';
+import { buildLiveSnapshot } from '../lib/worker-state.mjs';
+import { createWorkerInputBroker } from '../lib/worker-input-broker.mjs';
+import { MCP_APP_CARD_HTML, MCP_APP_CARD_URI, MCP_APP_MIME_TYPE } from '../lib/mcp-app-card.mjs';
 import {
   allocateBatchId,
   allocateRunId,
@@ -348,7 +351,7 @@ function formatYieldMessage(wakeInfo = null) {
   return `Worker is still running in the background; native push wakeup is unavailable${reason}. Prefer Antigravity native schedule (a single timer) or a bounded wait instead of tight polling, then call external_wait_workers or external_worker_run({ sessionId, waitOnly: true }) to continue waiting without restarting.`;
 }
 
-function buildStillRunningPayload(sessionId, worker = null, job = null, wakeInfo = null) {
+function buildStillRunningPayload(sessionId, worker = null, job = null, wakeInfo = null, pendingInputOverride = null) {
   const serviceTier = normalizeOptionalServiceTier(worker?.serviceTier);
   const nowTs = Date.now();
   const startedAt = Number(worker?.startedAt) || Number(job?.startedAt) || nowTs;
@@ -359,10 +362,16 @@ function buildStillRunningPayload(sessionId, worker = null, job = null, wakeInfo
   const effectiveRunId = worker?.runId || job?.runId || '';
 
   const parentConversationId = normalizeConversationId(worker?.parentConversationId || job?.parentConversationId || '');
+  const pendingInput = pendingInputOverride || worker?.pendingInput || null;
+  const isNeedsInput = Boolean(pendingInput || worker?.status === 'needs_input');
+  const snapshotSource = (pendingInput && !worker?.pendingInput)
+    ? { ...(worker || {}), phase: 'needs_input', pendingInput }
+    : worker;
+  const liveSnapshot = buildLiveSnapshot(snapshotSource);
 
   return {
     ok: true,
-    status: 'running',
+    status: isNeedsInput ? 'needs_input' : 'running',
     stillRunning: true,
     sessionId,
     ...(effectiveRunId ? { runId: effectiveRunId } : {}),
@@ -397,7 +406,11 @@ function buildStillRunningPayload(sessionId, worker = null, job = null, wakeInfo
       wakeMode: wakeInfo.wakeMode,
       ...(wakeInfo.wakeFallbackReason ? { wakeFallbackReason: wakeInfo.wakeFallbackReason } : {})
     } : {}),
-    message: formatYieldMessage(wakeInfo)
+    ...(pendingInput ? { pendingInput } : {}),
+    ...(liveSnapshot ? { liveSnapshot } : {}),
+    message: isNeedsInput
+      ? `Worker requires input before continuing (${pendingInput?.prompt || 'question pending'}). Reply by calling external_worker_run({ sessionId: "${sessionId}", prompt: "<your answer>" }).`
+      : formatYieldMessage(wakeInfo)
   };
 }
 
@@ -494,9 +507,12 @@ function normalizeDiskSessionResult(sessionId, session = null, worker = null) {
   };
 }
 
-async function raceJobWithWait(job, { waitMs, signal, onProgress }) {
+async function raceJobWithWait(job, { waitMs, signal, onProgress, hasPendingInputFn }) {
   if (job.done) {
     return { settled: true, result: job.result };
+  }
+  if (typeof hasPendingInputFn === 'function' && hasPendingInputFn()) {
+    return { settled: false, reason: 'needs-input' };
   }
 
   if (typeof onProgress === 'function') {
@@ -505,6 +521,7 @@ async function raceJobWithWait(job, { waitMs, signal, onProgress }) {
 
   let timer = null;
   let onAbort = null;
+  let onNeedsInput = null;
   try {
     return await new Promise(resolvePromise => {
       let finished = false;
@@ -518,6 +535,9 @@ async function raceJobWithWait(job, { waitMs, signal, onProgress }) {
         done({ settled: false, reason: 'cancelled' });
         return;
       }
+
+      onNeedsInput = () => done({ settled: false, reason: 'needs-input' });
+      if (job.needsInputListeners) job.needsInputListeners.add(onNeedsInput);
 
       job.promise.then(
         res => done({ settled: true, result: res }),
@@ -541,6 +561,7 @@ async function raceJobWithWait(job, { waitMs, signal, onProgress }) {
   } finally {
     if (timer) clearTimeout(timer);
     if (signal && onAbort) signal.removeEventListener('abort', onAbort);
+    if (onNeedsInput && job.needsInputListeners) job.needsInputListeners.delete(onNeedsInput);
     if (typeof onProgress === 'function') {
       job.progressListeners.delete(onProgress);
     }
@@ -562,6 +583,8 @@ export function createExternalAgentMcpServer({
   const service = injectedService || createExternalAgentService({ dataDir });
   const backgroundJobs = new Map();
   const inFlightRequests = new Map();
+  const inputBroker = createWorkerInputBroker({ now });
+  let clientSupportsUi = false;
   const ownedBatchIds = new Set();
   const inFlightWakes = new Set();
   let shuttingDown = false;
@@ -659,9 +682,10 @@ export function createExternalAgentMcpServer({
         };
       }
       const live = readLiveWorker(sid);
+      const pending = inputBroker.getPending(sid) || live?.pendingInput || null;
       return {
         sessionId: sid,
-        status: 'running',
+        status: (pending || live?.status === 'needs_input') ? 'needs_input' : 'running',
         runId: live?.runId || job.runId || member.runId || '',
         altRunId: job.serviceRunId || '',
         role: live?.role || job.role || member.role || 'External Worker'
@@ -706,7 +730,8 @@ export function createExternalAgentMcpServer({
       const armedBatches = listArmedBatchesForSession({
         dataDir,
         sessionId: job.sessionId,
-        runId: job.runId
+        runId: job.runId,
+        altRunId: job.serviceRunId || ''
       });
       if (!armedBatches.length) return;
       for (const batch of armedBatches) {
@@ -723,17 +748,25 @@ export function createExternalAgentMcpServer({
           now
         });
         if (!evalRes.shouldDispatch || shuttingDown) continue;
-        await dispatchWakeViaSidecarOrLocal({
-          dataDir,
-          runtimeDir,
-          batchId: evalRes.batchId,
-          generation: evalRes.generation,
-          wakeToken: evalRes.wakeToken,
-          env,
-          fetchFn,
-          execFileFn,
-          now
-        });
+        const retryDelays = [250, 750];
+        for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+          if (shuttingDown) break;
+          const res = await dispatchWakeViaSidecarOrLocal({
+            dataDir,
+            runtimeDir,
+            batchId: evalRes.batchId,
+            generation: evalRes.generation,
+            wakeToken: evalRes.wakeToken,
+            env,
+            fetchFn,
+            execFileFn,
+            now
+          });
+          if (res?.ok === true || res?.code === 'sidecar-rejected') break;
+          if (attempt < retryDelays.length) {
+            await new Promise(resolveDelay => setTimeout(resolveDelay, retryDelays[attempt]));
+          }
+        }
       }
     })().catch(() => {});
     inFlightWakes.add(task);
@@ -832,7 +865,12 @@ export function createExternalAgentMcpServer({
         // Let an already-settled worker record its result without waiting on a timer.
         await Promise.resolve();
       } else {
-        const outcome = await raceJobWithWait(job, { waitMs, signal, onProgress });
+        const outcome = await raceJobWithWait(job, {
+          waitMs,
+          signal,
+          onProgress,
+          hasPendingInputFn: () => Boolean(inputBroker.getPending(job.sessionId))
+        });
         if (outcome.settled) {
           didSettle = true;
           settledResult = outcome.result;
@@ -913,7 +951,7 @@ export function createExternalAgentMcpServer({
       }
     }
 
-    return buildStillRunningPayload(job.sessionId, liveWorker, job, wakeInfo);
+    return buildStillRunningPayload(job.sessionId, liveWorker, job, wakeInfo, inputBroker.getPending(job.sessionId));
   }
 
   async function waitOnExternalDiskWorker(sessionId, initialWorker, { waitMs, signal, onProgress, wakeOwner = null, notifyOnComplete = true, batchId = '' }) {
@@ -1009,7 +1047,7 @@ export function createExternalAgentMcpServer({
             job.serviceRunId = live.runId;
             job.runId = live.runId;
           }
-          pending.push(buildStillRunningPayload(sid, live, job, null));
+          pending.push(buildStillRunningPayload(sid, live, job, null, inputBroker.getPending(sid)));
         }
         continue;
       }
@@ -1422,6 +1460,25 @@ export function createExternalAgentMcpServer({
       };
     }
 
+    const isResume = Boolean(cleanSessionId);
+    if (isResume && inputBroker.getPending(cleanSessionId) && typeof args.prompt === 'string' && args.prompt.trim()) {
+      const resolved = inputBroker.resolveInput(cleanSessionId, args.prompt);
+      if (resolved.ok) {
+        const activeJob = backgroundJobs.get(cleanSessionId);
+        if (activeJob && !activeJob.done) {
+          return await waitOnBackgroundJob(activeJob, {
+            waitMs,
+            signal,
+            onProgress,
+            waitOnly: true,
+            notifyOnComplete: hasNotifyArg ? notifyOnComplete : undefined,
+            batchId: requestedBatchId
+          });
+        }
+        return { ok: true, sessionId: cleanSessionId, status: 'running', inputAccepted: true, requestId: resolved.requestId };
+      }
+    }
+
     // If this sessionId is already actively running in this MCP server, never spawn a duplicate child.
     if (cleanSessionId) {
       const activeJob = backgroundJobs.get(cleanSessionId);
@@ -1436,8 +1493,6 @@ export function createExternalAgentMcpServer({
         });
       }
     }
-
-    const isResume = Boolean(cleanSessionId);
     const cwd = typeof args.cwd === 'string' ? args.cwd.trim() : '';
     const jobSessionId = isResume
       ? cleanSessionId
@@ -1506,6 +1561,7 @@ export function createExternalAgentMcpServer({
       result: null,
       error: null,
       progressListeners: new Set(),
+      needsInputListeners: new Set(),
       promise: null
     };
 
@@ -1528,6 +1584,7 @@ export function createExternalAgentMcpServer({
       prompt: args.prompt,
       sessionId: isResume ? cleanSessionId : '',
       ...(isResume ? {} : { initialSessionId: jobSessionId }),
+      initialRunId: job.runId,
       ...(resolvedParentConversationId ? { parentConversationId: resolvedParentConversationId } : {}),
       ...(meta ? { meta } : {}),
       role: args.role,
@@ -1541,7 +1598,27 @@ export function createExternalAgentMcpServer({
       maxSteps: args.maxSteps,
       timeoutMs: workerTimeoutMs,
       ...(args.idleTimeoutMs === undefined ? {} : { idleTimeoutMs: args.idleTimeoutMs }),
-      onProgress: forwardProgress
+      onProgress: forwardProgress,
+      onUserInputRequest: async req => {
+        const pendingObj = req?.pendingInput || {
+          requestId: String(req?.id || 'req_1'),
+          kind: 'input',
+          prompt: String(req?.params?.question || req?.params?.prompt || 'Codex 请求补充输入')
+        };
+        const timeoutOverride = (Number.isFinite(req?.autoResolutionMs) && req.autoResolutionMs > 0)
+          ? { timeoutMs: req.autoResolutionMs }
+          : {};
+        const waitPromise = inputBroker.register(jobSessionId, pendingObj, timeoutOverride);
+        for (const listener of [...job.needsInputListeners]) {
+          try { listener(pendingObj); } catch {}
+        }
+        scheduleWakeEvaluation(job);
+        const reply = await waitPromise;
+        if (reply?.ok) {
+          return { answer: reply.answer };
+        }
+        return { answers: {} };
+      }
     };
 
     let rawPromise;
@@ -1557,6 +1634,7 @@ export function createExternalAgentMcpServer({
           job.serviceRunId = res.runId;
           if (!job.yielded) job.runId = res.runId;
         }
+        inputBroker.cancelInput(jobSessionId, 'turn-finished');
         const finalRes = attachRunId(res, job.runId);
         job.done = true;
         job.finishedAt = now();
@@ -1708,6 +1786,22 @@ export function createExternalAgentMcpServer({
         });
       } else if (name === 'external_wait_workers') {
         payload = await handleExternalWaitWorkers(args, { signal });
+      } else if (name === 'ui_get_worker_snapshot') {
+        const sid = normalizeSafeSessionId(args.sessionId || '');
+        const live = sid ? readLiveWorker(sid) : null;
+        const job = sid ? backgroundJobs.get(sid) : null;
+        if (job?.done) payload = attachRunId(job.result, job.runId);
+        else if (live || job) payload = buildStillRunningPayload(sid, live, job, null, inputBroker.getPending(sid));
+        else {
+          const disk = sid ? readDiskDetail(sid) : null;
+          payload = disk ? normalizeDiskSessionResult(sid, disk, live) : { ok: false, code: 'session-not-found', error: `Session not found: ${sid}` };
+        }
+      } else if (name === 'ui_abort_worker') {
+        const sid = normalizeSafeSessionId(args.sessionId || '');
+        inputBroker.cancelInput(sid, 'aborted');
+        payload = (sid && typeof service.abortWorker === 'function')
+          ? service.abortWorker({ sessionId: sid })
+          : { ok: false, code: 'abort-unavailable', error: 'Abort unavailable' };
       } else {
         return {
           isError: true,
@@ -1760,10 +1854,12 @@ export function createExternalAgentMcpServer({
       const requestedVersion = typeof params.protocolVersion === 'string' && params.protocolVersion.trim()
         ? params.protocolVersion.trim()
         : '2024-11-05';
+      clientSupportsUi = Boolean(params?.capabilities?.extensions?.['io.modelcontextprotocol/ui']);
       sendResult(id, {
         protocolVersion: requestedVersion,
         capabilities: {
-          tools: {}
+          tools: {},
+          ...(clientSupportsUi ? { resources: {} } : {})
         },
         serverInfo: SERVER_INFO
       });
@@ -1775,8 +1871,68 @@ export function createExternalAgentMcpServer({
       return;
     }
 
+    if (method === 'resources/list') {
+      sendResult(id, {
+        resources: [{
+          uri: MCP_APP_CARD_URI,
+          name: 'External Worker Status Card',
+          mimeType: MCP_APP_MIME_TYPE
+        }]
+      });
+      return;
+    }
+
+    if (method === 'resources/read') {
+      const uri = typeof params?.uri === 'string' ? params.uri.trim() : '';
+      if (uri !== MCP_APP_CARD_URI) {
+        sendError(id, -32602, `Unknown resource URI: ${uri}`);
+        return;
+      }
+      sendResult(id, {
+        contents: [{
+          uri: MCP_APP_CARD_URI,
+          mimeType: MCP_APP_MIME_TYPE,
+          text: MCP_APP_CARD_HTML
+        }]
+      });
+      return;
+    }
+
     if (method === 'tools/list') {
-      sendResult(id, { tools: TOOLS });
+      if (!clientSupportsUi) {
+        sendResult(id, { tools: TOOLS });
+        return;
+      }
+      const uiDecorated = TOOLS.map(tool => (
+        tool.name === 'external_worker_run' || tool.name === 'external_wait_workers'
+          ? { ...tool, _meta: { ui: { resourceUri: MCP_APP_CARD_URI } } }
+          : tool
+      ));
+      uiDecorated.push(
+        {
+          name: 'ui_get_worker_snapshot',
+          description: 'Internal MCP App helper to fetch bounded live status for a running external worker.',
+          _meta: { ui: { visibility: ['app'] } },
+          inputSchema: {
+            type: 'object',
+            properties: { sessionId: { type: 'string' } },
+            required: ['sessionId'],
+            additionalProperties: false
+          }
+        },
+        {
+          name: 'ui_abort_worker',
+          description: 'Internal MCP App helper to abort a running external worker from the inline card.',
+          _meta: { ui: { visibility: ['app'] } },
+          inputSchema: {
+            type: 'object',
+            properties: { sessionId: { type: 'string' } },
+            required: ['sessionId'],
+            additionalProperties: false
+          }
+        }
+      );
+      sendResult(id, { tools: uiDecorated });
       return;
     }
 
@@ -1802,6 +1958,7 @@ export function createExternalAgentMcpServer({
 
   async function shutdown({ abortActive = true, graceMs = 150, settleTimeoutMs = 500 } = {}) {
     shuttingDown = true;
+    inputBroker.clearAll('shutdown');
     try {
       suppressBatchesForShutdown({
         dataDir,

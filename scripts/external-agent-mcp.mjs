@@ -16,6 +16,7 @@ import {
   parseExternalTarget,
   resolveParentConversationId
 } from '../lib/external-agent.mjs';
+import { buildLiveSnapshot } from '../lib/worker-state.mjs';
 import {
   allocateBatchId,
   allocateRunId,
@@ -359,6 +360,7 @@ function buildStillRunningPayload(sessionId, worker = null, job = null, wakeInfo
   const effectiveRunId = worker?.runId || job?.runId || '';
 
   const parentConversationId = normalizeConversationId(worker?.parentConversationId || job?.parentConversationId || '');
+  const liveSnapshot = buildLiveSnapshot(worker);
 
   return {
     ok: true,
@@ -397,6 +399,7 @@ function buildStillRunningPayload(sessionId, worker = null, job = null, wakeInfo
       wakeMode: wakeInfo.wakeMode,
       ...(wakeInfo.wakeFallbackReason ? { wakeFallbackReason: wakeInfo.wakeFallbackReason } : {})
     } : {}),
+    ...(liveSnapshot ? { liveSnapshot } : {}),
     message: formatYieldMessage(wakeInfo)
   };
 }
@@ -706,7 +709,8 @@ export function createExternalAgentMcpServer({
       const armedBatches = listArmedBatchesForSession({
         dataDir,
         sessionId: job.sessionId,
-        runId: job.runId
+        runId: job.runId,
+        altRunId: job.serviceRunId || ''
       });
       if (!armedBatches.length) return;
       for (const batch of armedBatches) {
@@ -723,17 +727,25 @@ export function createExternalAgentMcpServer({
           now
         });
         if (!evalRes.shouldDispatch || shuttingDown) continue;
-        await dispatchWakeViaSidecarOrLocal({
-          dataDir,
-          runtimeDir,
-          batchId: evalRes.batchId,
-          generation: evalRes.generation,
-          wakeToken: evalRes.wakeToken,
-          env,
-          fetchFn,
-          execFileFn,
-          now
-        });
+        const retryDelays = [250, 750];
+        for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+          if (shuttingDown) break;
+          const res = await dispatchWakeViaSidecarOrLocal({
+            dataDir,
+            runtimeDir,
+            batchId: evalRes.batchId,
+            generation: evalRes.generation,
+            wakeToken: evalRes.wakeToken,
+            env,
+            fetchFn,
+            execFileFn,
+            now
+          });
+          if (res?.ok === true || res?.code === 'sidecar-rejected') break;
+          if (attempt < retryDelays.length) {
+            await new Promise(resolveDelay => setTimeout(resolveDelay, retryDelays[attempt]));
+          }
+        }
       }
     })().catch(() => {});
     inFlightWakes.add(task);
@@ -1528,6 +1540,7 @@ export function createExternalAgentMcpServer({
       prompt: args.prompt,
       sessionId: isResume ? cleanSessionId : '',
       ...(isResume ? {} : { initialSessionId: jobSessionId }),
+      initialRunId: job.runId,
       ...(resolvedParentConversationId ? { parentConversationId: resolvedParentConversationId } : {}),
       ...(meta ? { meta } : {}),
       role: args.role,

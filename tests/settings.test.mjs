@@ -2527,6 +2527,32 @@ test('Issue #534: an unreadable settings file never gets overwritten with defaul
   }
 });
 
+test('externalWakeupMode and externalWakeupIntervalSec validate, clamp, and stay portable', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'agy-settings-wakeup-mode-'));
+  try {
+    const store = createSettingsStore(directory);
+    assert.equal(store.get().externalWakeupMode, 'push');
+    assert.equal(store.get().externalWakeupIntervalSec, 0);
+
+    store.set({ externalWakeupMode: 'hybrid', externalWakeupIntervalSec: 15 });
+    assert.equal(store.get().externalWakeupMode, 'hybrid');
+    assert.equal(store.get().externalWakeupIntervalSec, 60);
+
+    store.set({ externalWakeupMode: 'agent-timer', externalWakeupIntervalSec: 99999 });
+    assert.equal(store.get().externalWakeupMode, 'agent-timer');
+    assert.equal(store.get().externalWakeupIntervalSec, 3600);
+
+    store.set({ externalWakeupIntervalSec: 0 });
+    assert.equal(store.get().externalWakeupIntervalSec, 0);
+
+    const exported = exportSettingsPayload(store.get(), { pluginVersion: '2.21.0-beta.12' });
+    assert.equal(exported.settings.externalWakeupMode, 'agent-timer');
+    assert.equal(exported.settings.externalWakeupIntervalSec, 0);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('AI assist context settings default safely, stay non-portable, clamp finite numbers, and reject invalid values', t => {
   const dir = mkdtempSync(join(tmpdir(), 'agy-ai-ctx-settings-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

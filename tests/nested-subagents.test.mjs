@@ -61,6 +61,11 @@ let raw = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', d => { raw += d; });
 process.stdin.on('end', () => {
+  const req = JSON.parse(raw || '{}');
+  if (req.nestedAgents !== true) {
+    emit({ type: 'error', message: 'missing nestedAgents handshake' });
+    process.exit(1);
+  }
   emit({ type: 'init', sessionId: 'root_thr_1', model: 'gpt-6.2-sol' });
   emit({ type: 'thinking', text: 'root ' });
   emit({ type: 'thinking', text: 'plan' });

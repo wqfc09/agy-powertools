@@ -807,17 +807,6 @@ export function createExternalAgentMcpServer({
     return { ...basePayload, childAgents: children };
   }
 
-  function isBackgroundJobSuperseded(sessionId, job, live = null, disk = null) {
-    if (!job?.done) return false;
-    const activeLive = live ?? readLiveWorker(sessionId);
-    if (activeLive && (activeLive.status === 'running' || activeLive.status === 'starting')) {
-      if (!job.runId || !activeLive.runId || activeLive.runId !== job.runId) return true;
-    }
-    const diskSession = disk ?? readDiskDetail(sessionId);
-    if (diskSession?.runId && job.runId && diskSession.runId !== job.runId) return true;
-    return false;
-  }
-
   function handleUiGetWorkerSnapshot(args) {
     const sid = normalizeSafeSessionId(args?.sessionId || '');
     if (!sid) {
@@ -1015,10 +1004,32 @@ export function createExternalAgentMcpServer({
     return { ...res, runId: fallbackRunId };
   }
 
+  function isBackgroundJobSuperseded(sessionId, job, live = null, disk = null) {
+    if (!job?.done) return false;
+    const jobRunIds = new Set([job.runId, job.serviceRunId, job.result?.runId].filter(Boolean));
+    const activeLive = live ?? readLiveWorker(sessionId);
+    if (activeLive && (activeLive.status === 'running' || activeLive.status === 'starting')) {
+      if (jobRunIds.size === 0 || !activeLive.runId || !jobRunIds.has(activeLive.runId)) return true;
+    }
+    const diskSession = disk ?? readDiskDetail(sessionId, activeLive);
+    if (diskSession?.runId && jobRunIds.size > 0 && !jobRunIds.has(diskSession.runId)) return true;
+    return false;
+  }
+
+  function getFreshBackgroundJob(sessionId) {
+    const job = backgroundJobs.get(sessionId);
+    if (!job) return null;
+    if (isBackgroundJobSuperseded(sessionId, job)) {
+      backgroundJobs.delete(sessionId);
+      return null;
+    }
+    return job;
+  }
+
   function collectMemberStatusForWake(member) {
     const sid = normalizeSafeSessionId(member?.sessionId);
     if (!sid) return null;
-    const job = backgroundJobs.get(sid);
+    const job = getFreshBackgroundJob(sid);
     if (job) {
       if (job.done) {
         const res = job.result || {};
@@ -1398,7 +1409,7 @@ export function createExternalAgentMcpServer({
 
     for (const member of members) {
       const sid = member.sessionId;
-      const job = backgroundJobs.get(sid);
+      const job = getFreshBackgroundJob(sid);
       if (job) {
         if (job.done) {
           results.push(attachRunId(job.result, job.runId));
@@ -1455,7 +1466,7 @@ export function createExternalAgentMcpServer({
     const trackedJobs = [];
     let hasDiskPending = false;
     for (const m of members) {
-      const job = backgroundJobs.get(m.sessionId);
+      const job = getFreshBackgroundJob(m.sessionId);
       if (job && !job.done) {
         trackedJobs.push(job);
       } else if (!job) {
@@ -1551,7 +1562,7 @@ export function createExternalAgentMcpServer({
       const sid = normalizeSafeSessionId(m?.sessionId);
       if (!sid) continue;
       const prev = bySession.get(sid);
-      const job = backgroundJobs.get(sid);
+      const job = getFreshBackgroundJob(sid);
       const live = !job ? readLiveWorker(sid) : null;
       bySession.set(sid, {
         sessionId: sid,
@@ -1562,7 +1573,7 @@ export function createExternalAgentMcpServer({
 
     // Refresh runId/role from live in-memory jobs when missing
     for (const [sid, m] of bySession.entries()) {
-      const job = backgroundJobs.get(sid);
+      const job = getFreshBackgroundJob(sid);
       if (job) {
         if (!m.runId && job.runId) m.runId = job.runId;
         if (job.role) m.role = job.role;
@@ -1910,11 +1921,7 @@ export function createExternalAgentMcpServer({
         now
       });
 
-      let existingJob = backgroundJobs.get(cleanSessionId);
-      if (existingJob && isBackgroundJobSuperseded(cleanSessionId, existingJob)) {
-        backgroundJobs.delete(cleanSessionId);
-        existingJob = null;
-      }
+      const existingJob = getFreshBackgroundJob(cleanSessionId);
       if (existingJob) {
         if (waitOwner.verified && !existingJob.ownerVerified) {
           existingJob.ownerVerified = true;

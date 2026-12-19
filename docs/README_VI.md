@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -327,6 +327,53 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 
 ## Lịch sử phiên bản
 
+### v2.21.0-beta.16
+
+**Tính năng mới**
+- **layout** Tự động căn giữa nội dung trò chuyện và ô nhập theo phần chiều rộng còn lại khi mở bảng Tổng quan bên phải trên cửa sổ rộng (mặc định bật, có thể tắt trong Cài đặt) (PR #760)
+- **sidebar** Thêm tùy chọn hộp thoại xác nhận trước khi lưu trữ cuộc trò chuyện hoặc dự án (mặc định tắt, mặc định đặt tiêu điểm ở nút Hủy để tránh thao tác nhầm) (PR #768)
+- **motion** Mở tùy chọn giới hạn tốc độ khung hình hoạt ảnh trên Windows và Linux (mặc định 0 theo tần số quét màn hình) (PR #766)
+- **plugins** Thêm Delete Guard (bảo vệ chống xóa nhầm hai lớp cho chế độ Turbo, hiện hỗ trợ Windows x64) vào danh mục tiện ích cộng đồng (PR #773)
+
+**Sửa lỗi**
+- **pricing** Cải thiện trình phân tích trang giá Google AI Studio để lọc bỏ mô hình không phải trò chuyện và giá lưu trữ nội tuyến (PR #765)
+- **webdav** Sửa lỗi lưu mật khẩu WebDAV trong WSL để gọi đúng Windows Credential Manager (#767, PR #769)
+
+### v2.21.0-beta.15
+
+**Sửa lỗi**
+- **pricing** Hỗ trợ tên hiển thị mô hình Gemini không có số 4 trên Antigravity 2.42.0 và tích hợp sẵn giá chuẩn Gemini Helium cùng hệ số hạn mức 3x cho Carbon, khắc phục lỗi trống chi phí và không tính được ngân sách hạn mức (#763, PR #762)
+- **routing** Nhận diện tên Gemini không có số 4 cùng mô hình phản hồi tương ứng để không báo nhầm khác dòng mô hình (#761, PR #762)
+- **accounts** Áp dụng cùng quy tắc khớp tên cho kiểm tra gói miễn phí và khả năng hỗ trợ mô hình của tài khoản (PR #762)
+- **hooks** Tự động tắt hook đánh thức khi tắt tác nhân phụ ngoài để tránh khởi chạy thừa Node trong các lệnh gọi MCP thông thường (#757)
+- **i18n** Tương thích với nhãn thời lượng xử lý đa ngôn ngữ chính thức của Antigravity 2.42.0 và ẩn phụ đề máy cục bộ trên thanh bên
+
+### v2.21.0-beta.14
+
+**Tính năng mới**
+- **sidebar** Hiển thị huy hiệu trạng thái tác nhân phụ chạy nền hoặc chờ phản hồi ngay trên dòng hội thoại thanh bên, nhóm Đang chạy và thẻ xem trước khi di chuột (#627, PR #746)
+- **sidebar** Thêm tùy chọn (mặc định tắt) ẩn hậu tố "This computer" trên dự án và hội thoại cục bộ ở thanh bên trái (PR #755)
+- **quota** Thêm bảng hạn mức chỉ đọc độc lập ở thanh bên (không cần bật chuyển nhiều tài khoản), mở khóa bộ chọn mô hình trống và dò nhà cung cấp AI cục bộ một chạm (PR #738)
+- **webdav** Đồng bộ kho lưu trữ sử dụng và chu kỳ hạn mức qua WebDAV, tự động đồng bộ khi khởi động hoặc hằng ngày, giới hạn giữ bản chụp và xác nhận xóa hai bước tại chỗ (PR #719)
+- **subagents** Mở rộng giao thức bộ chuyển đổi cộng đồng với điều hướng trực tiếp, hỏi đáp hai chiều, dọn phiên ngoài và thẻ hạn mức trong Tổng quan; gộp các đoạn suy nghĩ liên tiếp và gom nhóm công việc gập mở trong ngăn kéo (PR #718, PR #742, PR #749)
+- **ai** Cải thiện dự đoán ý định bằng lọc chất lượng nhiều ứng viên và khử trùng lặp yêu cầu (PR #745)
+- **i18n** Bổ sung bản dịch 13 ngôn ngữ cho chuỗi giao diện mới của Antigravity 2.42.0 và hộp thoại duyệt lệnh (#739, #748, PR #750)
+- **plugins** Thêm Auto Skill vào danh mục tiện ích cộng đồng và thay thế Pi đã ngừng hỗ trợ bằng Agent Direct (PR #727, PR #744)
+
+**Sửa lỗi**
+- **linux** Hỗ trợ Antigravity 2.42.0 đổi tên tệp thực thi và lối tắt Linux thành `antigravity-app` (#747, PR #754)
+- **pricing** Hỗ trợ bố cục bảng giá mới trên trang Google AI Studio chính thức (#715, PR #717)
+- **ssh** Tránh gắn nhầm cổng gỡ lỗi máy bàn trong chế độ SSH từ xa và ngăn cảnh báo giả đang cập nhật khi lưu cài đặt (PR #753)
+- **subagents** Sửa lỗi treo và kết quả cũ khi khởi chạy thất bại, tranh chấp đánh thức hàng loạt, bộ đệm bị lượt chạy mới thay thế, dòng đầu ra quá dài và khóa worktree bị kẹt (#721, #722, #723, #726, PR #729, PR #731, PR #732, PR #733, PR #756)
+- **ai** Tăng giới hạn đầu ra cho tính năng cải thiện câu lệnh và loại bỏ phản hồi truyền phát bị cắt cụt để bảo vệ bộ đệm dịch (#725, PR #720, PR #735)
+- **proxy** Giữ bộ xử lý lỗi sau bắt tay bảo mật, kiểm tra lại trạng thái hủy và xác thực độ dài xác thực SOCKS5 (#724, PR #734)
+- **preview** Sửa lỗi xem trước Office khi thuộc tính tài liệu chứa ký tự `>` chưa thoát (PR #730)
+- **wsl** Sửa lỗi phân tích điểm gắn ổ đĩa WSL khi thiếu dấu phân tách tùy chọn sau gốc ổ đĩa (PR #737)
+- **update** Sửa lỗi so sánh phiên bản xử lý nhầm chuỗi không hợp lệ thành thứ tự hợp lệ (PR #736)
+
+<details>
+<summary>v2.21.0-beta.13 / v2.20.0</summary>
+
 ### v2.21.0-beta.13
 
 **Tính năng mới**
@@ -388,9 +435,6 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **ssh** Kéo dài thời gian chờ làm mới thống kê SSH từ xa và gộp các yêu cầu trùng lặp chạy đồng thời để giảm báo lỗi sai (#636)
 - **macos** Tránh nhận nhầm cửa sổ macOS cục bộ là phiên SSH từ xa khi thừa hưởng biến môi trường SSH từ terminal (PR #663)
 - **i18n** Tinh chỉnh nhãn giao diện tiếng Trung và tiếng Anh để phân biệt rõ thao tác worktree và hội thoại, đồng thời sửa lỗi bản dịch dự phòng và số ít số nhiều (PR #641, PR #642)
-
-<details>
-<summary>v2.21.0-beta.10 / v2.20.0</summary>
 
 ### v2.21.0-beta.10
 

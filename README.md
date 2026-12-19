@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -327,6 +327,53 @@ sh ./install.sh
 
 ## 更新日志
 
+### v2.21.0-beta.16
+
+**新功能**
+- **layout** 宽窗口展开右侧概览面板时，自动按概览实际占用宽度居中对话正文与输入框（默认开启，可在设置页关闭） (PR #760)
+- **sidebar** 新增归档会话与归档项目前的二次确认弹窗选项（默认关闭），默认聚焦「取消」以防误操作 (PR #768)
+- **motion** 向 Windows 与 Linux 开放动画帧率上限设置（默认 0 跟随屏幕刷新率） (PR #766)
+- **plugins** 社区伴生扩展目录新增 Delete Guard（Turbo 模式双层防误删插件，当前支持 Windows x64） (PR #773)
+
+**问题修复**
+- **pricing** 优化 Google AI Studio 价格页面解析，过滤非对话模型并去除行内存储价格干扰 (PR #765)
+- **webdav** 修复 WSL 环境下保存 WebDAV 密码无法调用 Windows 凭据管理器的问题 (#767, PR #769)
+
+### v2.21.0-beta.15
+
+**问题修复**
+- **pricing** 兼容 Antigravity 2.42.0 去掉版本号 4 的 Gemini 模型展示名，并内置 Gemini Helium 官方参考价格及无 4 名称的 Carbon 3 倍订阅额度倍率，修复费用显示为空及额度预算无法计算的问题 (#763, PR #762)
+- **routing** 同步识别不含 4 的 Gemini 模型展示名与对应的实际返回模型，修复请求记录与单轮统计误报「异族返回」的问题 (#761, PR #762)
+- **accounts** 无 4 版本号的 Gemini 模型同步接入免费账号切号与可用模型能力判断 (PR #762)
+- **hooks** 关闭外部子智能体时自动停用唤醒钩子，避免普通 MCP 工具调用额外启动后台进程 (#757)
+- **i18n** 兼容 Antigravity 2.42.0 官方多语言下的「处理用时 / 已工作」计时标签与侧栏「此计算机 / 這台電腦」等本机后缀隐藏
+
+### v2.21.0-beta.14
+
+**新功能**
+- **sidebar** 外部子智能体在后台运行或等待回复时，在左侧会话栏行内、顶部「进行中」分组与悬停卡片上显示状态标识 (#627, PR #746)
+- **sidebar** 新增隐藏左侧边栏中「This computer / 本机」标签后缀的开关（默认关闭），为本地项目标题留出更多显示宽度 (PR #755)
+- **quota** 新增可独立开启的侧栏只读额度面板（无需开启多账号切换即可查看本机多账号额度），同时解锁空态模型选择器并支持一键检测本机 AI 接口 (PR #738)
+- **webdav** 支持通过 WebDAV 跨设备归档同步用量统计与额度周期，新增启动与每日自动同步、快照保留数量上限与行内二次确认清理 (PR #719)
+- **subagents** 伴生子智能体协议新增可选的运行中实时插话、双向提问、外部会话清理与概览额度展示能力，并合并连续思考分片、将抽屉时间线整理为折叠工作组视图 (PR #718, PR #742, PR #749)
+- **ai** 意图预测支持多候选质量筛选与触发去重，减少后台重复请求并提升建议相关度 (PR #745)
+- **i18n** 补齐 Antigravity 2.42.0 新增原生界面文案与命令审查弹窗按钮的 13 种语言翻译 (#739, #748, PR #750)
+- **plugins** 社区伴生扩展目录新增 Auto Skill（踩坑沉淀与渐进式 Skill 管理），并将已退役的 Pi 扩展替换为 Agent Direct (PR #727, PR #744)
+
+**问题修复**
+- **linux** 适配 Antigravity 2.42.0 在 Linux 上将可执行文件与桌面入口更名为 `antigravity-app` 的变更，修复更新后无法识别并启动的问题 (#747, PR #754)
+- **pricing** 适配 Google AI Studio 官方定价页面新版表格结构，修复重新拉取价格提示格式变更的问题 (#715, PR #717)
+- **ssh** 修复 SSH 远端模式误连桌面端界面调试端口，以及保存设置时因安装锁竞争反复提示更新正在进行的问题 (PR #753)
+- **subagents** 修复外部子智能体在子进程启动失败、批量唤醒竞态、新一轮任务取代旧缓存、输出过长缓冲以及工作树残留锁场景下的卡死或数据陈旧问题 (#721, #722, #723, #726, PR #729, PR #731, PR #732, PR #733, PR #756)
+- **ai** 提高提示词增强输出上限并拦截截断的流式回复，避免不完整结果写入翻译缓存 (#725, PR #720, PR #735)
+- **proxy** 补全代理安全连接握手后的错误监听、取消检查与 SOCKS5 认证长度校验，避免异常断连导致崩溃 (#724, PR #734)
+- **preview** 修复 Office 文档预览在文档属性值中包含未转义 `>` 字符时解析失败的问题 (PR #730)
+- **wsl** 修复 WSL 磁盘挂载路径解析在驱动器盘符后缺少选项分隔符时的误匹配问题 (PR #737)
+- **update** 修复版本号比较在遇到无效版本号时可能误判新旧顺序的问题 (PR #736)
+
+<details>
+<summary>v2.21.0-beta.13 / v2.20.0</summary>
+
 ### v2.21.0-beta.13
 
 **新功能**
@@ -388,9 +435,6 @@ sh ./install.sh
 - **ssh** 延长 SSH 远端统计刷新超时并合并并发重复请求，减少慢链路下的远端错误提示 (#636)
 - **macos** 避免本机 macOS 桌面窗口因继承终端 SSH 环境变量而被误判为 SSH 远端连接 (PR #663)
 - **i18n** 优化中英文界面文案与操作区分说明，修复部分缺失翻译回退与英文单复数显示 (PR #641, PR #642)
-
-<details>
-<summary>v2.21.0-beta.10 / v2.20.0</summary>
 
 ### v2.21.0-beta.10
 

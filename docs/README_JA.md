@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -327,6 +327,53 @@ sh ./install.sh
 
 ## 変更履歴
 
+### v2.21.0-beta.16
+
+**新機能**
+- **layout** 広いウィンドウで右側の概要パネルを開いたとき、実際の占有幅に応じて会話本文と入力欄を自動中央揃え（既定オン、設定でオフ可能） (PR #760)
+- **sidebar** 会話やプロジェクトのアーカイブ前に確認ダイアログを表示するオプション（既定オフ、誤操作防止のため既定でキャンセルにフォーカス）を追加 (PR #768)
+- **motion** Windows および Linux でもアニメーションフレームレート上限設定を利用可能に拡張（既定 0 で画面リフレッシュレート追従） (PR #766)
+- **plugins** コミュニティ伴生拡張ディレクトリに Delete Guard（Turbo モード向け二層誤削除防止プラグイン、現在 Windows x64 対応）を追加 (PR #773)
+
+**不具合修正**
+- **pricing** Google AI Studio 価格ページの解析を強化し、非チャットモデルとインラインのストレージ単価表記を除外 (PR #765)
+- **webdav** WSL 環境で WebDAV パスワード保存時に Windows 資格情報マネージャーを利用できず失敗する不具合を修正 (#767, PR #769)
+
+### v2.21.0-beta.15
+
+**不具合修正**
+- **pricing** Antigravity 2.42.0 の「4」なし Gemini モデル名と組み込み Gemini Helium 公式基準単価および Carbon 3 倍クォータ倍率に対応し、料金未表示とクォータ予算の計算不能を修正 (#763, PR #762)
+- **routing** 「4」なしの Gemini 表示名と対応する応答モデルを同一系統として認識し、異系統モデル誤判定を修正 (#761, PR #762)
+- **accounts** 「4」なしの Gemini モデル名を無料アカウント制限とモデル対応判定に適用 (PR #762)
+- **hooks** 外部サブエージェント無効時にウェイクアップフックを自動停止し、通常の MCP ツール呼び出しでの不要な Node 起動を解消 (#757)
+- **i18n** Antigravity 2.42.0 公式多言語の作業時間ラベルおよびサイドバーのローカル端末表記の非表示に対応
+
+### v2.21.0-beta.14
+
+**新機能**
+- **sidebar** 外部サブエージェントがバックグラウンド実行中または返信待ちのとき、サイドバー会話行、進行中グループ、ホバーカードに状態バッジを表示 (#627, PR #746)
+- **sidebar** 左サイドバーのローカルプロジェクトや会話に付く「This computer」表記を隠すオプション（既定オフ）を追加 (PR #755)
+- **quota** マルチアカウント切替なしで使えるサイドバー読み取り専用クォータパネルを追加し、空のモデル選択を解放してローカル AI 接続のワンクリック検出に対応 (PR #738)
+- **webdav** WebDAV 経由での使用量アーカイブとクォータ周期の同期、起動時または毎日の自動同期、スナップショット保持上限、インライン二段階削除確認に対応 (PR #719)
+- **subagents** 伴生サブエージェントに実行中ステアリング、双方向質問、外部セッション削除、概要クォータ表示の任意プロトコルを追加し、連続思考の結合と折りたたみワークグループ表示を導入 (PR #718, PR #742, PR #749)
+- **ai** 意図予測に複数候補の品質フィルタと重複更新抑制を導入 (PR #745)
+- **i18n** Antigravity 2.42.0 の新規ネイティブ UI 文言とコマンド確認ダイアログを 13 言語に対応 (#739, #748, PR #750)
+- **plugins** コミュニティ伴生拡張に Auto Skill を追加し、終了した Pi を Agent Direct に置き換え (PR #727, PR #744)
+
+**不具合修正**
+- **linux** Antigravity 2.42.0 で Linux 実行ファイルとデスクトップ項目が `antigravity-app` に改名された変更に対応 (#747, PR #754)
+- **pricing** Google AI Studio 公式料金ページの新テーブル形式に対応 (#715, PR #717)
+- **ssh** SSH リモートモードでデスクトップ UI デバッグへ誤接続する問題と、設定保存時の更新ロック競合による誤警告を修正 (PR #753)
+- **subagents** 起動失敗、一括ウェイク競合、新実行による古いキャッシュ置換、過大な出力行、残留 worktree ロックによる停止や古い結果表示を修正 (#721, #722, #723, #726, PR #729, PR #731, PR #732, PR #733, PR #756)
+- **ai** プロンプト改善の出力上限を引き上げ、途中で切れたストリーム応答が翻訳キャッシュを汚染しないよう修正 (#725, PR #720, PR #735)
+- **proxy** セキュアハンドシェイク後のエラー監視、キャンセル再確認、SOCKS5 認証長チェックを補完 (#724, PR #734)
+- **preview** 属性値に未エスケープの `>` を含む Office 文書のプレビュー失敗を修正 (PR #730)
+- **wsl** WSL ドライブマウント解析で区切り文字がない場合の誤判定を修正 (PR #737)
+- **update** 無効なバージョン文字列の比較で新旧順序を誤判定する不具合を修正 (PR #736)
+
+<details>
+<summary>v2.21.0-beta.13 / v2.20.0</summary>
+
 ### v2.21.0-beta.13
 
 **新機能**
@@ -388,9 +435,6 @@ sh ./install.sh
 - **ssh** SSH リモート統計の更新タイムアウトを延長し、重複する同時リクエストを統合して誤ったリモートエラー表示を減らしました (#636)
 - **macos** 端末から SSH 環境変数を引き継いだローカル macOS デスクトップウィンドウが SSH リモート接続と誤判定されないようにしました (PR #663)
 - **i18n** 中国語と英語のラベル表現を見直して Worktree と会話操作の違いを明確にし、未翻訳時のフォールバックと英語の単数複数表記を修正しました (PR #641, PR #642)
-
-<details>
-<summary>v2.21.0-beta.10 / v2.20.0</summary>
 
 ### v2.21.0-beta.10
 

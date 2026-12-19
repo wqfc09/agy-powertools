@@ -4190,6 +4190,42 @@ test('Issue #443 & #447: all Antigravity v2.38 start-screen greetings/personas a
       assert.notEqual(voiceLabel, 'Hide composer voice mode button', `${lang}: missing Hide composer voice mode button`);
       assert.notEqual(voiceDesc, 'Off by default. Hide the dark Voice mode pill button in the composer (active voice sessions remain visible).', `${lang}: missing Hide composer voice mode button desc`);
     }
+    const hideMachineLabel = uiText('隐藏侧栏本机标签', 'Hide sidebar "This computer" label', lang);
+    const hideMachineDesc = uiText(
+      '默认关闭。隐藏左侧边栏项目标题和会话副标题中的“This computer”或“本机”后缀，释放项目名显示空间（远端设备与离线标识保留显示）。',
+      'Off by default. Hide the "This computer" suffix on local project headers and conversation subtitles in the left sidebar to reclaim project title width (remote devices and offline badges stay visible).',
+      lang
+    );
+    assert.doesNotMatch(hideMachineLabel, forbiddenDot);
+    assert.doesNotMatch(hideMachineDesc, forbiddenDot);
+    if (lang !== 'en' && !lang.startsWith('zh')) {
+      assert.notEqual(hideMachineLabel, 'Hide sidebar "This computer" label', `${lang}: missing Hide sidebar "This computer" label`);
+      assert.notEqual(hideMachineDesc, 'Off by default. Hide the "This computer" suffix on local project headers and conversation subtitles in the left sidebar to reclaim project title width (remote devices and offline badges stay visible).', `${lang}: missing Hide sidebar "This computer" label desc`);
+    }
+    const confirmArchivePairs = [
+      ['归档前二次确认', 'Confirm before archiving'],
+      [
+        '默认关闭。归档会话或项目前弹出确认窗口（支持按钮、右键菜单与快捷键），防止侧栏悬停或菜单误触。',
+        'Off by default. Show a confirmation dialog before archiving a conversation or project from buttons, menus, or shortcuts to prevent accidental clicks.'
+      ],
+      ['归档会话', 'Archive conversation'],
+      [
+        '确定要归档此会话吗？归档后可在归档列表中恢复。',
+        'Archive this conversation? You can restore it later from archived conversations.'
+      ],
+      [
+        '确定要归档此项目吗？归档后可在已归档项目中恢复。',
+        'Archive this project? You can restore it later from archived projects.'
+      ],
+      ['归档会话失败', 'Failed to archive conversation']
+    ];
+    for (const [zh, en] of confirmArchivePairs) {
+      const resolved = uiText(zh, en, lang);
+      assert.doesNotMatch(resolved, forbiddenDot, `${lang}: forbidden dot in ${resolved}`);
+      if (lang !== 'en' && !lang.startsWith('zh')) {
+        assert.notEqual(resolved, en, `${lang}: missing translation for ${en}`);
+      }
+    }
   }
   ctx.__agyLocalization.dispose();
   assert.deepEqual(nodes.map(n => n.nodeValue), originals);
@@ -5363,5 +5399,111 @@ test('Issue #748: Antigravity 2.42.0 native UI strings translate across all 13 l
   context.__agyLocalization.apply('en', true);
   for (let i = 0; i < samples.length; i++) {
     assert.equal(uiNodes[i].nodeValue, samples[i][0]);
+  }
+});
+
+test('local AI provider SSH unsupported and Configured labels are localized across all 13 languages', () => {
+  const labels = [
+    ['SSH 远端窗口不支持检测本机接口', 'Local provider detection is unavailable in SSH remote windows'],
+    ['已配置', 'Configured']
+  ];
+  const document = { nodeType: 9, createTreeWalker: () => ({ nextNode: () => null }), querySelectorAll: () => [] };
+  const context = vm.createContext({ document, NodeFilter: { SHOW_TEXT: 4 }, __agyToZhTw: toZhTw, MutationObserver: class { observe() {} disconnect() {} } });
+  vm.runInContext(readFileSync('lib/native-i18n.js', 'utf8'), context);
+  assert.equal(SUPPORTED_LANGUAGES.length, 13);
+  for (const language of SUPPORTED_LANGUAGES) {
+    const pack = context.__agyLocalePack = getLocalePack(language);
+    for (const [zh, en] of labels) {
+      const translated = context.__agyI18n.uiText(zh, en, language);
+      assert.ok(translated?.trim(), `${language}: ${en}`);
+      assert.doesNotMatch(translated, /[\u00b7\u2022\u2027\u30fb]/u, `${language}: ${en}`);
+      if (pack) {
+        assert.equal(translated, pack.uiEntries[en], `${language}: ${en}`);
+        assert.notEqual(translated, en, `${language}: ${en}`);
+      }
+    }
+  }
+});
+
+test('Issue #627: sidebar external worker status strings render in all 13 languages without middle dots', () => {
+  const labels = [
+    ['外部后台', '外部背景', 'External bg'],
+    ['外部子智能体后台运行中', '外部子智能體背景執行中', 'External subagents running in background'],
+    ['外部子智能体等待回复', '外部子智能體等待回覆', 'External subagent waiting for reply'],
+    ['等待回复', '等待回覆', 'Waiting for reply']
+  ];
+  const document = { nodeType: 9, createTreeWalker: () => ({ nextNode: () => null }), querySelectorAll: () => [] };
+  const context = vm.createContext({
+    document,
+    NodeFilter: { SHOW_TEXT: 4 },
+    __agyToZhTw: toZhTw,
+    MutationObserver: class { observe() {} disconnect() {} }
+  });
+  vm.runInContext(readFileSync('lib/native-i18n.js', 'utf8'), context);
+  assert.equal(SUPPORTED_LANGUAGES.length, 13);
+  for (const language of SUPPORTED_LANGUAGES) {
+    const pack = context.__agyLocalePack = getLocalePack(language);
+    for (const [zh, tw, en] of labels) {
+      const expected = ({ 'zh-CN': zh, 'zh-TW': tw, en })[language] ?? pack?.uiEntries[en];
+      assert.ok(expected?.trim(), `${language}: missing translation for ${en}`);
+      if (pack) assert.notEqual(expected, en, `${language}: untranslated ${en}`);
+      assert.doesNotMatch(zh, /[\u00b7\u2022\u2027\u30fb]/u, `zh-CN: forbidden dot in ${en}`);
+      assert.doesNotMatch(tw, /[\u00b7\u2022\u2027\u30fb]/u, `zh-TW: forbidden dot in ${en}`);
+      assert.doesNotMatch(expected, /[\u00b7\u2022\u2027\u30fb]/u, `${language}: forbidden dot in ${en}`);
+      assert.equal(context.__agyI18n.uiText(zh, en, language), expected, `${language}: ${en}`);
+    }
+  }
+});
+
+test('PR #749: subagent workgroup tool action and status labels localize across all 13 languages without middle dots', () => {
+  const labels = [
+    ['正在分析', 'Analyzing'],
+    ['已分析', 'Analyzed'],
+    ['正在搜索', 'Searching'],
+    ['已搜索', 'Searched'],
+    ['正在编辑', 'Editing'],
+    ['已编辑', 'Edited'],
+    ['正在运行', 'Running'],
+    ['已运行', 'Ran'],
+    ['正在执行', 'Running'],
+    ['已执行', 'Ran'],
+    ['正在思考', 'Thinking'],
+    ['思考过程', 'Thinking'],
+    ['正在思考…', 'Thinking…'],
+    ['探索记录', 'Explored'],
+    ['正在探索', 'Exploring'],
+    ['正在运行命令', 'Running command'],
+    ['正在编辑文件', 'Editing files'],
+    ['正在联网搜索', 'Searching web'],
+    ['已联网搜索', 'Searched web'],
+    ['正在执行工具…', 'Running tools…'],
+    ['正在启动…', 'Starting…']
+  ];
+  const document = { nodeType: 9, createTreeWalker: () => ({ nextNode: () => null }), querySelectorAll: () => [] };
+  const context = vm.createContext({
+    document,
+    NodeFilter: { SHOW_TEXT: 4 },
+    __agyToZhTw: toZhTw,
+    MutationObserver: class { observe() {} disconnect() {} }
+  });
+  vm.runInContext(readFileSync('lib/native-i18n.js', 'utf8'), context);
+  const forbiddenDot = /[\u00b7\u2022\u2027\u30fb]/u;
+  assert.equal(SUPPORTED_LANGUAGES.length, 13);
+  for (const language of SUPPORTED_LANGUAGES) {
+    const pack = context.__agyLocalePack = getLocalePack(language);
+    for (const [zh, en] of labels) {
+      const translated = context.__agyI18n.uiText(zh, en, language);
+      assert.ok(translated?.trim(), `${language}: missing translation for ${en}`);
+      assert.doesNotMatch(translated, forbiddenDot, `${language}: forbidden dot in ${en}`);
+      if (language === 'zh-CN') assert.equal(translated, zh);
+      else if (language === 'zh-TW') assert.equal(translated, toZhTw(zh));
+      else if (language === 'en') assert.equal(translated, en);
+      else {
+        assert.ok(pack?.uiEntries[en]?.trim(), `${language}: missing uiEntries[${en}]`);
+        assert.doesNotMatch(pack.uiEntries[en], forbiddenDot, `${language}: forbidden dot in uiEntries[${en}]`);
+        assert.notEqual(pack.uiEntries[en], en, `${language}: untranslated uiEntries[${en}]`);
+        assert.notEqual(translated, en, `${language}: untranslated ${en}`);
+      }
+    }
   }
 });

@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="Licencia MIT" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Plataforma" />
   </p>
@@ -327,6 +327,53 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 
 ## Registro de cambios
 
+### v2.21.0-beta.16
+
+**Novedades**
+- **layout** Centra automáticamente la conversación y el cuadro de entrada en el ancho restante cuando el panel Resumen derecho se abre en ventanas anchas (activado por defecto, desactivable en Ajustes) (PR #760)
+- **sidebar** Se agregó una opción de diálogo de confirmación antes de archivar conversaciones o proyectos (desactivada por defecto, con el foco inicial en Cancelar) (PR #768)
+- **motion** Se habilitó el ajuste de límite de FPS de animaciones en Windows y Linux (0 por defecto sigue la tasa de refresco) (PR #766)
+- **plugins** Se agregó Delete Guard (protección en dos capas contra borrados accidentales en modo Turbo, actualmente Windows x64) al directorio de extensiones comunitarias (PR #773)
+
+**Correcciones**
+- **pricing** Se reforzó el análisis de la página de precios de Google AI Studio filtrando modelos ajenos al chat y precios de almacenamiento en línea (PR #765)
+- **webdav** Se corrigió el guardado de contraseñas WebDAV en WSL para usar correctamente el Administrador de credenciales de Windows (#767, PR #769)
+
+### v2.21.0-beta.15
+
+**Correcciones**
+- **pricing** Compatibilidad con nombres de modelos Gemini sin «4» de Antigravity 2.42.0 y tarifa base oficial integrada para Gemini Helium junto con el multiplicador 3x de cuota de Carbon, corrigiendo costos vacíos y estimaciones de cuota bloqueadas (#763, PR #762)
+- **routing** Reconocimiento de nombres Gemini sin «4» junto con sus modelos de respuesta reales para evitar falsos avisos de familia cruzada (#761, PR #762)
+- **accounts** Aplicación de la misma correspondencia a los controles de nivel gratuito y compatibilidad de modelos por cuenta (PR #762)
+- **hooks** Desactivación automática del gancho de activación cuando los subagentes externos están apagados para evitar iniciar Node en llamadas MCP normales (#757)
+- **i18n** Compatibilidad con las etiquetas oficiales multilingües de Antigravity 2.42.0 para duración de trabajo y ocultación del equipo local en la barra lateral
+
+### v2.21.0-beta.14
+
+**Novedades**
+- **sidebar** Insignias de estado de subagentes externos en segundo plano en filas de la barra lateral, grupo En curso y tarjetas flotantes (#627, PR #746)
+- **sidebar** Opción (desactivada por defecto) para ocultar el sufijo "This computer" en proyectos y chats locales de la barra lateral izquierda (PR #755)
+- **quota** Panel lateral de cuotas en solo lectura sin activar multicuenta, desbloqueo de selectores de modelos vacíos y detección en un clic de proveedores de IA locales (PR #738)
+- **webdav** Sincronización entre dispositivos de archivos de uso y ciclos de cuota por WebDAV, autosincronización al inicio o diaria, límite de instantáneas y confirmación de borrado en dos pasos (PR #719)
+- **subagents** Extensión opcional de adaptadores complementarios con dirección en vivo, preguntas bidireccionales, limpieza de sesiones externas y cuotas en Resumen; fusión de pensamientos continuos y grupos plegables en el cajón (PR #718, PR #742, PR #749)
+- **ai** Predicción de intención con filtrado de múltiples candidatos y deduplicación de solicitudes (PR #745)
+- **i18n** Traducción en los 13 idiomas de los nuevos textos de Antigravity 2.42.0 y controles de revisión de comandos (#739, #748, PR #750)
+- **plugins** Incorporación de Auto Skill al directorio comunitario y sustitución de Pi por Agent Direct (PR #727, PR #744)
+
+**Correcciones**
+- **linux** Compatibilidad con el cambio de nombre a `antigravity-app` en Linux con Antigravity 2.42.0 (#747, PR #754)
+- **pricing** Compatibilidad con el nuevo diseño tabular de la página oficial de precios de Google AI Studio (#715, PR #717)
+- **ssh** Evita adjuntar depuración de escritorio en modo SSH remoto y falsos avisos de actualización en curso al guardar ajustes (PR #753)
+- **subagents** Corrección de bloqueos y resultados obsoletos ante fallos de arranque, carreras de despertar, cachés reemplazados, líneas de salida excesivas y bloqueos worktree huérfanos (#721, #722, #723, #726, PR #729, PR #731, PR #732, PR #733, PR #756)
+- **ai** Mayor límite de salida en la mejora de prompts y rechazo de respuestas truncadas para no contaminar la caché de traducción (#725, PR #720, PR #735)
+- **proxy** Mantiene la gestión de errores tras el apretón de manos seguro, revisa cancelaciones y valida longitudes de autenticación SOCKS5 (#724, PR #734)
+- **preview** Corrección del fallo de vista previa Office cuando un atributo contiene `>` sin escapar (PR #730)
+- **wsl** Corrección del análisis de montajes WSL sin delimitador de opciones tras la raíz de unidad (PR #737)
+- **update** Corrección de comparación de versiones ante cadenas no válidas (PR #736)
+
+<details>
+<summary>v2.21.0-beta.13 / v2.20.0</summary>
+
 ### v2.21.0-beta.13
 
 **Nuevas funciones**
@@ -388,9 +435,6 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **ssh** Amplía el tiempo de espera para actualizar estadísticas remotas por SSH y agrupa solicitudes concurrentes duplicadas para reducir errores falsos (#636)
 - **macos** Evita tratar ventanas locales de macOS como sesiones remotas SSH cuando heredan variables SSH del terminal (PR #663)
 - **i18n** Mejora las etiquetas en chino e inglés para distinguir acciones de worktree y conversación, y corrige traducciones de respaldo y formas en plural (PR #641, PR #642)
-
-<details>
-<summary>v2.21.0-beta.10 / v2.20.0</summary>
 
 ### v2.21.0-beta.10
 

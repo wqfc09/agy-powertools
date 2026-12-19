@@ -1,0 +1,59 @@
+name: Fork Release
+
+on:
+  push:
+    tags:
+      - 'v*.fork.*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify version spots match tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#v}"
+          node scripts/fork-version.mjs --check "$VER"
+
+      - name: Run fork regression tests
+        run: |
+          node --test \
+            tests/fork-ext.test.mjs \
+            tests/mcp-apps-cards.test.mjs \
+            tests/nested-subagents.test.mjs \
+            tests/external-wakeup.test.mjs \
+            tests/external-agent-mcp.test.mjs \
+            tests/companion-adapter.test.mjs \
+            tests/i18n.test.mjs
+
+      - name: Build release bundle and checksum
+        run: node scripts/build-release.mjs dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#v}"
+          BUNDLE="dist/agy-powertools-v${VER}.bundle.gz"
+          SHA="${BUNDLE}.sha256"
+          ZIP="dist/agy-powertools-v${VER}.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$BUNDLE" "$SHA" "$ZIP" --clobber
+          else
+            gh release create "$TAG" "$BUNDLE" "$SHA" "$ZIP" \
+              --title "v${VER}" \
+              --prerelease \
+              --generate-notes
+          fi

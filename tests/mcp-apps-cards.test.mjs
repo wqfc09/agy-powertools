@@ -402,12 +402,9 @@ test('ui_get_worker_snapshot stays read-only, bounds payload fields, and enforce
 });
 
 test('native-ui.js read-only postMessage listener enforces iframe ownership, origin allowlist, and read-only actions', () => {
-  const src = readFileSync(new URL('../lib/native-ui.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  const start = src.indexOf("if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {\n      const readMcpCardTypography =");
-  assert.ok(start > 0, 'Expected read-only MCP card postMessage block in lib/native-ui.js');
-  const end = src.indexOf('try { applyOptions({initialRender:true}); } catch {}', start);
-  assert.ok(end > start);
-  const block = src.slice(start, end);
+  const uiSrc = readFileSync(new URL('../lib/native-ui.js', import.meta.url), 'utf8');
+  assert.ok(uiSrc.includes('installMcpCardBridge'), 'Expected lib/native-ui.js to invoke fork installMcpCardBridge hook');
+  const extSrc = readFileSync(new URL('../lib/fork/native-ext.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
   const listeners = [];
   const opened = [];
@@ -439,8 +436,9 @@ test('native-ui.js read-only postMessage listener enforces iframe ownership, ori
     signalController: new AbortController(),
     openExternalSubagent: sid => opened.push(sid)
   };
+  sandbox.globalThis = sandbox;
 
-  vm.runInNewContext(block, sandbox);
+  vm.runInNewContext(extSrc + '\nglobalThis.__agyForkExt.installMcpCardBridge({ openExternalSubagent, signal: signalController.signal });', sandbox);
   assert.equal(listeners.length, 1);
   assert.equal(listeners[0].type, 'message');
   assert.equal(listeners[0].opts.signal, sandbox.signalController.signal);

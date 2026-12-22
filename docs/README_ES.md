@@ -327,6 +327,66 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 
 ## Registro de cambios
 
+### v2.21.0-beta.22
+
+**Novedades**
+- **subagents** Compatibilidad con imágenes adjuntas en todos los motores de subagentes externos (Native Codex, Claude Code, proveedores de IA personalizados con visión y adaptadores complementarios compatibles), con detección automática de capacidad visual y avisos claros cuando no se admiten imágenes
+- **subagents** Añadidos selector de imágenes, pegado de capturas y carga por arrastrar y soltar en el panel lateral y a pantalla completa de subagentes (hasta 4 imágenes de 5 MB cada una), con miniaturas en el historial y vista ampliada al hacer clic
+
+### v2.21.0-beta.21
+
+**Correcciones**
+- **overview** Se mantiene estable el rango semanal activo al actualizar la cuota para evitar que la vista general parpadee entre el uso de hoy y el de toda la semana
+- **quota** Reparación automática de registros semanales fijados a mitad de ciclo por picos breves previos al 100 %, recuperando los totales de la semana completa sin perder el historial de consumo
+
+### v2.21.0-beta.20
+
+**Novedades**
+- **cloud-sync** Añadido almacenamiento de objetos compatible con S3 (Cloudflare R2, AWS S3, MinIO, Backblaze B2) para la sincronización en la nube con selector WebDAV/S3 en Ajustes y credenciales en el llavero del sistema (#383, PR #787, PR #788)
+- **providers** Compatibilidad con encabezados HTTP personalizados por proveedor de IA (`Name: value` por línea u objeto JSON) en detección de modelos, pruebas, traducción, predicción, mejora de prompts y subagentes externos, con eliminación entre orígenes y ocultación en errores (PR #798)
+- **plugins** Añadidos Project Style (degradados, iconos e insignias por proyecto, PR #791) y Command Hang Guard (limita tiempos de notificación de comandos en segundo plano, PR #808) al directorio de extensiones comunitarias
+
+**Correcciones**
+- **settings** Idioma de destino unificado en la parte superior del grupo Traducción junto al motor de traducción, eliminando selectores duplicados y ocultando el panel vacío de títulos sin motor IA (#807)
+- **quota** Corregido el cálculo del inicio del ciclo semanal ante pequeñas variaciones de reinicio, picos breves al 100 % o pausas tras el reinicio
+- **sidebar** Suprimidos los estados activos residuales de conversaciones finalizadas y subagentes colgados para evitar indicadores atascados en la barra lateral (PR #792)
+- **sidebar** Reintento automático del límite de conversaciones visibles por proyecto cuando la barra lateral se monta tarde al iniciar (#800, PR #804)
+- **drafts** Omitido el seguimiento temporal de envío en menús de comandos barra y comandos barra simples para evitar falsos avisos de borrador no enviado (#797, PR #803)
+- **providers** Ampliado el límite de claves API personalizadas de 512 a 8192 caracteres con aviso al omitir entradas guardadas no válidas (#801, PR #802)
+- **intent** Aumentado el límite de tokens de salida para modelos de razonamiento Gemini en la predicción de intención para evitar sugerencias vacías (#795, PR #796)
+- **companion** Actualización automática de cuotas de adaptadores complementarios al cambiar ajustes, recuperar el foco o finalizar un worker (PR #790)
+- **macos** Reconocimiento de aplicaciones Antigravity renombradas o reempaquetadas mediante su identificador de aplicación y no solo por el nombre del archivo (PR #786)
+
+<details>
+<summary>v2.21.0-beta.19 / v2.20.0</summary>
+
+### v2.21.0-beta.19
+
+**Correcciones**
+- **codex** Corregido el aviso `(+0 -0)` en ediciones de archivos del subagente Codex recuperando el conteo real de líneas y el diff desde los registros locales de sesión, mostrando el tipo de cambio cuando no haya conteo disponible
+
+### v2.21.0-beta.18
+
+**Novedades**
+- **remote-control** Telemetría en vivo para conversaciones Remote Control (`rc~`) en ventana única sin configurar SSH: anillo de contexto, velocidad, TTFT, detalles por turno, progreso y estadísticas de subagentes (#777)
+- **subagents** Mostrar subagentes externos activos o esperando respuesta en la barra superior de una sola línea del cuadro de entrada con acceso directo a la salida en vivo y sincronización del haz de actividad (#772, #778)
+- **context** Nuevo nivel 400K en el ajuste de Objetivo de contexto y en el selector por conversación (#780)
+
+**Correcciones**
+- **remote-control** Corregir fallos en el haz lateral, haz del cuadro de entrada, vista previa al pasar el cursor, precarga, bifurcación y borradores en IDs Remote Control (`rc~`) con virgulilla (PR #776)
+- **sidebar** Optimizar el renderizado y la caché de estado del haz lateral y del grupo de monitoreo para reducir notablemente el uso de CPU y GPU (#785)
+- **install** Permitir instalar y actualizar en Windows cuando el perfil de usuario es una unión o enlace simbólico a una carpeta real con caracteres no ASCII (#779)
+- **wsl** Corregir la detección del puerto de depuración en WSL2 cuando el nombre de usuario de Windows contiene caracteres no ASCII (PR #781)
+- **i18n** Corregir la traducción estática de «Message from parent agent» en los 13 idiomas (#784)
+
+### v2.21.0-beta.17
+
+**Novedades**
+- **subagents** Se añadieron opciones (desactivadas por defecto) para exponer todos los modelos habilitados del selector de tu cuenta a subagentes nativos y flujos de trabajo, además de personalizar los niveles `flash_lite`, `flash` y `pro` usando tu cuota integrada
+
+**Correcciones**
+- **models** Se unificaron los nombres antiguos "Gemini 4 X" y actuales "Gemini X" en un solo modelo en Resumen, Solicitudes, Precios y filtros (#771, PR #775)
+
 ### v2.21.0-beta.16
 
 **Novedades**
@@ -370,9 +430,6 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **preview** Corrección del fallo de vista previa Office cuando un atributo contiene `>` sin escapar (PR #730)
 - **wsl** Corrección del análisis de montajes WSL sin delimitador de opciones tras la raíz de unidad (PR #737)
 - **update** Corrección de comparación de versiones ante cadenas no válidas (PR #736)
-
-<details>
-<summary>v2.21.0-beta.13 / v2.20.0</summary>
 
 ### v2.21.0-beta.13
 

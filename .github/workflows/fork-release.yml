@@ -54,6 +54,6 @@ jobs:
           else
             gh release create "$TAG" "$BUNDLE" "$SHA" "$ZIP" \
               --title "v${VER}" \
-              --prerelease \
+              --latest \
               --generate-notes
           fi

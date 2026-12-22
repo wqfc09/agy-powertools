@@ -327,6 +327,66 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 
 ## Lịch sử phiên bản
 
+### v2.21.0-beta.22
+
+**Tính năng mới**
+- **subagents** Hỗ trợ đính kèm ảnh trên các nền tảng tác tử con ngoài (Native Codex, Claude Code, nhà cung cấp AI tùy chỉnh hỗ trợ hình ảnh và bộ chuyển đổi đồng hành có hỗ trợ ảnh), tự động nhận diện khả năng xử lý ảnh và hiển thị thông báo rõ ràng khi mô hình chỉ hỗ trợ văn bản
+- **subagents** Bổ sung chọn ảnh, dán ảnh chụp màn hình và kéo thả ảnh trong khung nhập liệu của bảng tác tử con (tối đa 4 ảnh, mỗi ảnh không quá 5 MB), kèm ảnh thu nhỏ trong lịch sử và xem phóng to khi nhấp
+
+### v2.21.0-beta.21
+
+**Sửa lỗi**
+- **overview** Giữ ổn định khoảng chu kỳ tuần hiện tại khi làm mới hạn mức để trang Tổng quan không còn nhấp nháy qua lại giữa thống kê trong ngày và cả tuần
+- **quota** Tự động khắc phục các bản ghi hạn mức tuần trước đây bị ghim sai giữa chu kỳ do nhảy 100% thoáng qua, khôi phục thống kê đủ tuần mà không làm mất lịch sử tiêu thụ
+
+### v2.21.0-beta.20
+
+**Tính năng mới**
+- **cloud-sync** Thêm lưu trữ đối tượng tương thích S3 (Cloudflare R2, AWS S3, MinIO, Backblaze B2) cho đồng bộ đám mây với bộ chuyển đổi WebDAV/S3 trong Cài đặt và lưu khóa truy cập trong kho khóa hệ thống (#383, PR #787, PR #788)
+- **providers** Hỗ trợ header HTTP tùy chỉnh cho từng nhà cung cấp AI (`Name: value` mỗi dòng hoặc JSON) cho danh sách mô hình, kiểm tra kết nối, dịch, dự đoán ý định, cải thiện prompt và tác tử con ngoài, tự động gỡ khi chuyển hướng khác nguồn và che giá trị nhạy cảm trong lỗi (PR #798)
+- **plugins** Thêm Project Style (tùy chỉnh màu sắc, biểu tượng và huy hiệu theo dự án, PR #791) và Command Hang Guard (giới hạn thời gian chờ thông báo lệnh nền, PR #808) vào danh mục tiện ích cộng đồng
+
+**Sửa lỗi**
+- **settings** Đưa Ngôn ngữ đích lên đầu nhóm Dịch cùng với Công cụ dịch, bỏ các menu lặp lại trong ba khung con và ẩn khung tiêu đề rỗng khi không dùng mô hình AI (#807)
+- **quota** Khắc phục lỗi tính sai thời điểm bắt đầu chu kỳ hạn mức tuần do dao động nhẹ của giờ đặt lại, nhảy 100% thoáng qua hoặc khoảng trống sau khi đặt lại
+- **sidebar** Loại bỏ trạng thái đang chạy tồn đọng của hội thoại đã kết thúc và tác tử con cũ để hiệu ứng và huy hiệu thanh bên không bị kẹt (PR #792)
+- **sidebar** Tự động áp dụng lại giới hạn số hội thoại hiển thị mỗi dự án khi thanh bên gắn chậm sau lúc khởi động (#800, PR #804)
+- **drafts** Bỏ qua theo dõi gửi tạm thời cho menu lệnh gạch chéo và lệnh gạch chéo đơn để tránh cảnh báo nhầm chưa gửi (#797, PR #803)
+- **providers** Nâng giới hạn độ dài khóa API nhà cung cấp tùy chỉnh từ 512 lên 8192 ký tự và ghi cảnh báo khi bỏ qua mục lưu trữ bị lỗi (#801, PR #802)
+- **intent** Tăng ngân sách token đầu ra cho các mô hình suy luận Gemini trong dự đoán ý định để tránh gợi ý rỗng (#795, PR #796)
+- **companion** Tự động làm mới hạn mức bộ chuyển đổi đồng hành khi thay đổi cài đặt, khi cửa sổ lấy lại tiêu điểm hoặc sau khi tác vụ hoàn tất (PR #790)
+- **macos** Nhận diện các gói ứng dụng Antigravity đã đổi tên hoặc đóng gói lại bằng mã định danh ứng dụng thay vì chỉ theo tên tệp (PR #786)
+
+<details>
+<summary>v2.21.0-beta.19 / v2.20.0</summary>
+
+### v2.21.0-beta.19
+
+**Sửa lỗi**
+- **codex** Sửa lỗi các chỉnh sửa tệp của tác nhân phụ Codex hiển thị `(+0 -0)` bằng cách lấy lại số dòng thêm/xóa và nội dung diff thật từ nhật ký phiên cục bộ, đồng thời hiển thị loại thao tác khi chưa có số dòng
+
+### v2.21.0-beta.18
+
+**Tính năng mới**
+- **remote-control** Hỗ trợ đo lường trực tiếp cho hội thoại Remote Control (`rc~`) một cửa sổ không cần SSH: vòng ngữ cảnh, tốc độ, TTFT, chi tiết lượt trong Tổng quan, tiến độ và thống kê tác nhân phụ (#777)
+- **subagents** Hiển thị trạng thái tác nhân phụ bên ngoài đang chạy hoặc chờ phản hồi trên thanh một dòng phía trên ô nhập, bấm để mở đầu ra trực tiếp và đồng bộ dải sáng khung nhập (#772, #778)
+- **context** Thêm mức 400K vào cài đặt Mục tiêu ngữ cảnh và thanh chuyển nhanh theo từng hội thoại (#780)
+
+**Sửa lỗi**
+- **remote-control** Sửa lỗi dải sáng thanh bên, dải sáng ô nhập, xem trước khi di chuột, tải trước, phân nhánh và phạm vi bản nháp bị hỏng với ID Remote Control (`rc~`) chứa dấu ngã (PR #776)
+- **sidebar** Giảm chi phí vẽ lại và bổ sung bộ nhớ đệm trạng thái cho dải sáng thanh bên và nhóm theo dõi, hạ mạnh mức dùng CPU và GPU (#785)
+- **install** Sửa lỗi cài đặt và cập nhật trên Windows khi thư mục người dùng là liên kết thư mục trỏ tới thư mục thật chứa ký tự không phải ASCII (#779)
+- **wsl** Sửa lỗi tìm cổng gỡ lỗi trên WSL2 khi tên người dùng Windows chứa ký tự không phải ASCII (PR #781)
+- **i18n** Sửa bản dịch tĩnh cho "Message from parent agent" trên đủ 13 ngôn ngữ (#784)
+
+### v2.21.0-beta.17
+
+**Tính năng mới**
+- **subagents** Thêm tùy chọn (mặc định tắt) mở toàn bộ mô hình đang bật trong danh sách tài khoản cho tác nhân con gốc và quy trình làm việc, đồng thời tùy chỉnh ánh xạ mức `flash_lite`, `flash` và `pro` bằng hạn mức Antigravity sẵn có
+
+**Sửa lỗi**
+- **models** Gộp tên mô hình cũ "Gemini 4 X" và tên mới "Gemini X" thành một mục thống nhất trong Tổng quan, Yêu cầu, Bảng giá và bộ lọc (#771, PR #775)
+
 ### v2.21.0-beta.16
 
 **Tính năng mới**
@@ -370,9 +430,6 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **preview** Sửa lỗi xem trước Office khi thuộc tính tài liệu chứa ký tự `>` chưa thoát (PR #730)
 - **wsl** Sửa lỗi phân tích điểm gắn ổ đĩa WSL khi thiếu dấu phân tách tùy chọn sau gốc ổ đĩa (PR #737)
 - **update** Sửa lỗi so sánh phiên bản xử lý nhầm chuỗi không hợp lệ thành thứ tự hợp lệ (PR #736)
-
-<details>
-<summary>v2.21.0-beta.13 / v2.20.0</summary>
 
 ### v2.21.0-beta.13
 

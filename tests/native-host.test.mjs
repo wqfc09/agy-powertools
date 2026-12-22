@@ -291,7 +291,7 @@ test('local state revises cached pricing at UTC midnight and sends settings chan
   assert.equal(parses, 2);
 
   writeFileSync(join(dataDir, 'pricing.json'), JSON.stringify({
-    rates: [{ model: 'gemini-4-argon', input: 7, cache: 0, output: 0 }]
+    rates: [{ model: 'gemini-argon', input: 7, cache: 0, output: 0 }]
   }));
   const newPricing = await state(nextDay.stateRev);
   assert.equal(newPricing.costUsd, 14);
@@ -934,8 +934,8 @@ test('Saving pasted text rejects a linked destination directory', async t => {
 
 test('Issue #264: pricedSession computes cacheSavingsUsd and multi-model breakdown while hiding single-model breakdown and aux calls', () => {
   const rates = [
-    { model: 'gemini-4-neon', input: 3, cache: 0.15, output: 15 },
-    { model: 'gemini-4-hydrogen', input: 1.5, cache: 0.075, output: 7.5 }
+    { model: 'gemini-neon', input: 3, cache: 0.15, output: 15 },
+    { model: 'gemini-hydrogen', input: 1.5, cache: 0.075, output: 7.5 }
   ];
   const multiParsed = {
     turns: [{ stepIndexStart: 0, stepIndexEnd: 10 }],
@@ -952,7 +952,7 @@ test('Issue #264: pricedSession computes cacheSavingsUsd and multi-model breakdo
 
   // Model breakdown merges Neon (High) + Neon (Medium), excludes compaction aux request, sorts by totalTokens desc
   assert.equal(priced.modelBreakdown.length, 2);
-  assert.equal(priced.modelBreakdown[0].id, 'gemini-4-neon');
+  assert.equal(priced.modelBreakdown[0].id, 'gemini-neon');
   assert.equal(priced.modelBreakdown[0].shortName, 'Neon');
   assert.equal(priced.modelBreakdown[0].requestCount, 2);
   assert.equal(priced.modelBreakdown[0].totalTokens, 616_500);
@@ -960,7 +960,7 @@ test('Issue #264: pricedSession computes cacheSavingsUsd and multi-model breakdo
   const expectedNeonCost = (15_000 * 3 + 600_000 * 0.15 + 1_500 * 15) / 1e6;
   assert.ok(Math.abs(priced.modelBreakdown[0].costUsd - expectedNeonCost) < 1e-9);
 
-  assert.equal(priced.modelBreakdown[1].id, 'gemini-4-hydrogen');
+  assert.equal(priced.modelBreakdown[1].id, 'gemini-hydrogen');
   assert.equal(priced.modelBreakdown[1].shortName, 'Hydrogen');
   assert.equal(priced.modelBreakdown[1].requestCount, 1);
   assert.equal(priced.modelBreakdown[1].totalTokens, 122_000);
@@ -1850,7 +1850,7 @@ test('nativeSource closed-scope boot uses cached fast bridge when valid and fall
   const dataDir = mkdtempSync(join(tmpdir(), 'agy-native-boot-hints-'));
   t.after(() => rmSync(dataDir, { recursive: true, force: true }));
   const stubBundle = {
-    dashboard: 'const modelIdentity=0,timestampToMs=0,resolveWeeklyQuotaWindow=0,dateRange=0,summarizeRequests=0,overviewSummaryRangeKey=0,subscriptionIdentity=0,cacheObservation=0,distributionModels=0,summarizeDevices=0,distributionDevices=0,projectIdentity=0,summarizeProjects=0,distributionProjects=0,annotateCacheAnomalies=0,isBufferedTailFlush=0,resolveRequestSpeed=0,robustPeakTps=0,classifyModelRouting=0,extractAccountSwitchTimestamps=0,annotateModelRoutingSwitches=0,summarizeResponseModels=0,summarizeModelVariants=0,encodeCompactRows=0,decodeCompactRows=0;',
+    dashboard: 'const modelIdentity=0,modelDisplayName=0,timestampToMs=0,resolveWeeklyQuotaWindow=0,dateRange=0,summarizeRequests=0,overviewSummaryRangeKey=0,subscriptionIdentity=0,cacheObservation=0,distributionModels=0,summarizeDevices=0,distributionDevices=0,projectIdentity=0,summarizeProjects=0,distributionProjects=0,annotateCacheAnomalies=0,isBufferedTailFlush=0,resolveRequestSpeed=0,robustPeakTps=0,classifyModelRouting=0,extractAccountSwitchTimestamps=0,annotateModelRoutingSwitches=0,summarizeResponseModels=0,summarizeModelVariants=0,encodeCompactRows=0,decodeCompactRows=0;',
     cache: '',
     accountHelpers: 'const resolveCurrentAccount=0,quotaGroupMeta=0,resolveModelQuotaGroup=0,accountBucketStatus=0,summarizeAccountQuota=0,formatRelativeTime=0,formatResetCountdown=0,formatCompactCountdown=0,accountInitials=0,selectAutoSwitchCandidate=0,weeklyPaceSummary=0,buildBurnCurveSparkline=0,formatBurnSpan=0,buildQuotaCapacityChart=()=>({});',
     zhTw: 'const toZhTw=0;',

@@ -327,6 +327,66 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 
 ## Changelog
 
+### v2.21.0-beta.22
+
+**Neue Funktionen**
+- **subagents** Bildanhänge über alle externen Subagenten-Backends hinweg unterstützt (Native Codex, Claude Code, bildfähige benutzerdefinierte KI-Anbieter und Begleitadapter mit Bildunterstützung), inklusive automatischer Erkennung der Bildfähigkeit und klaren Hinweisen bei rein textbasierten Modellen
+- **subagents** Bildauswahl, Einfügen von Screenshots und Drag-and-Drop in der Subagenten-Seitenleiste und Vollbildansicht ergänzt (bis zu 4 Bilder, je maximal 5 MB), samt Vorschau-Miniaturen im Verlauf und Vergrößerung per Klick
+
+### v2.21.0-beta.21
+
+**Fehlerbehebungen**
+- **overview** Aktives Wochenzeitfenster beim Aktualisieren des Kontingents stabil gehalten, sodass die Übersicht nicht mehr zwischen Tages- und Wochenverbrauch flackert
+- **quota** Zuvor durch kurze 100-%-Ausschläge mitten im Zyklus fixierte Wochenkontingent-Einträge automatisch repariert, sodass der gesamte Wochenverbrauch ohne Verlust der Verlaufskurve wiederhergestellt wird
+
+### v2.21.0-beta.20
+
+**Neue Funktionen**
+- **cloud-sync** S3-kompatibles Objektspeicher-Backend (Cloudflare R2, AWS S3, MinIO, Backblaze B2) für Cloud-Sync ergänzt, umschaltbar zwischen WebDAV und S3 in den Einstellungen mit Zugangsdaten im System-Schlüsselbund (#383, PR #787, PR #788)
+- **providers** Eigene HTTP-Anfrageheader pro benutzerdefiniertem KI-Anbieter (`Name: value` pro Zeile oder JSON-Objekt) für Modellabruf, Verbindungstests, Übersetzung, Eingabevorhersage, Prompt-Verbesserung und externe Subagenten mit Cross-Origin-Bereinigung und Fehlermaskierung (PR #798)
+- **plugins** Project Style (projektbezogene Farbverläufe, Symbole und Ungelesen-Badges, PR #791) und Command Hang Guard (begrenzt Benachrichtigungs-Timeouts für Hintergrundbefehle, PR #808) im Community-Erweiterungsverzeichnis ergänzt
+
+**Fehlerbehebungen**
+- **settings** Gemeinsame Zielsprache neben der Übersetzungs-Engine an den Anfang der Übersetzungsgruppe verschoben, doppelte Menüs entfernt und leere Titel-Schublade ohne KI-Engine ausgeblendet (#807)
+- **quota** Fehlberechnung des Wochenzyklus-Beginns bei leichten Reset-Zeitabweichungen, kurzen 100-%-Ausschlägen oder Leerlaufphasen nach einem Reset behoben
+- **sidebar** Veraltete Laufzustände abgeschlossener Chats und liegengebliebener Subagenten unterdrückt, sodass Seitenleisten-Effekte und Badges nicht hängen bleiben (PR #792)
+- **sidebar** Projektbezogenes Gesprächslimit beim verzögerten Einbinden der Seitenleiste nach dem Start automatisch erneut angewendet (#800, PR #804)
+- **drafts** Slash-Befehlsmenüs und reine Slash-Befehle von der temporären Sendeprüfung ausgenommen, um falsche Warnungen zu vermeiden (#797, PR #803)
+- **providers** Maximale Länge für benutzerdefinierte API-Schlüssel von 512 auf 8192 Zeichen erhöht und Warnung beim Überspringen ungültiger Einträge ergänzt (#801, PR #802)
+- **intent** Ausgabetoken-Budget für Gemini-Reasoning-Modelle bei der Eingabevorhersage erhöht, damit Vorschläge nicht leer bleiben (#795, PR #796)
+- **companion** Kontingente von Begleitadaptern bei Einstellungsänderungen, Fensterfokus und nach Abschluss von Workern automatisch aktualisiert (PR #790)
+- **macos** Umbenannte oder neu paketierte Antigravity-Apps anhand der App-Kennung statt nur über den Dateinamen erkannt (PR #786)
+
+<details>
+<summary>v2.21.0-beta.19 / v2.20.0</summary>
+
+### v2.21.0-beta.19
+
+**Fehlerbehebungen**
+- **codex** Fehlerhafte `(+0 -0)`-Anzeige bei Dateiänderungen durch Codex-Sub-Agenten behoben: echte hinzugefügte/entfernte Zeilen und Diffs werden aus lokalen Sitzungsprotokollen gelesen, ohne Werte wird stattdessen die Änderungsart angezeigt
+
+### v2.21.0-beta.18
+
+**Neue Funktionen**
+- **remote-control** Live-Kontextanzeige, Generierungsgeschwindigkeit, TTFT, Runden-Details in der Übersicht, Aufgabenfortschritt und Sub-Agenten-Statistiken für Remote-Control-Sitzungen (`rc~`) ohne SSH-Einrichtung (#777)
+- **subagents** Aktive und auf Antwort wartende externe Sub-Agenten einzeilig über dem Eingabefeld anzeigen, per Klick direkt öffnen und mit dem Eingabefeld-Leuchtrand koppeln (#772, #778)
+- **context** Neue 400K-Stufe für das Standard-Kontextziel und den Umschalter pro Unterhaltung hinzugefügt (#780)
+
+**Fehlerbehebungen**
+- **remote-control** Seitenleisten-Leuchtrand, Eingabefeld-Leuchtrand, Hover-Vorschau, Vorabladen, Verzweigen und Entwurfs-Zuordnung bei Remote-Control-IDs (`rc~`) mit Tilde behoben (PR #776)
+- **sidebar** Zeichenaufwand und Status-Caching für Seitenleisten-Leuchtrand und Überwachungsgruppe optimiert, um CPU- und GPU-Last deutlich zu senken (#785)
+- **install** Installation und In-App-Update unter Windows behoben, wenn das Benutzerprofil eine Verzeichnisverbindung zu einem realen Nicht-ASCII-Ordner ist (#779)
+- **wsl** Debug-Port-Erkennung unter WSL2 bei Windows-Benutzernamen mit Nicht-ASCII-Zeichen behoben (PR #781)
+- **i18n** Statische Übersetzungen für „Message from parent agent“ in allen 13 Sprachen korrigiert (#784)
+
+### v2.21.0-beta.17
+
+**Neue Funktionen**
+- **subagents** Optionale Einstellungen (standardmäßig aus) hinzugefügt, um alle aktivierten Dropdown-Modelle des Kontos für native Subagenten und Workflows freizugeben und die Stufen `flash_lite`, `flash` und `pro` über das integrierte Kontingent anzupassen
+
+**Fehlerbehebungen**
+- **models** Ältere „Gemini 4 X“- und aktuelle „Gemini X“-Modellnamen in Übersicht, Anfragen, Preisen und Filtern zu einem gemeinsamen Eintrag zusammengeführt (#771, PR #775)
+
 ### v2.21.0-beta.16
 
 **Neue Funktionen**
@@ -370,9 +430,6 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 - **preview** Fehler in der Office-Vorschau bei nicht maskiertem `>` in Dokumentattributen behoben (PR #730)
 - **wsl** Fehlerhafte Zuordnung von WSL-Laufwerkseinbindungen ohne Optionstrennzeichen behoben (PR #737)
 - **update** Ungültige Versionsangaben werden beim Versionsvergleich nicht mehr als gültige Reihenfolge gewertet (PR #736)
-
-<details>
-<summary>v2.21.0-beta.13 / v2.20.0</summary>
 
 ### v2.21.0-beta.13
 

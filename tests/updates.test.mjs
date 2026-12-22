@@ -731,7 +731,7 @@ test('extractReleaseNotesForLanguage filters bilingual release bodies and preser
 });
 
 test('extractChangelogSection extracts exact stable and prerelease sections without bleeding or unsafe tag injection', () => {
-  const pkgVersion = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+  const pkgVersion = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version.replace(/\.fork\.\d+$/, '');
   const guideVi = readFileSync(new URL('../docs/README_VI.md', import.meta.url), 'utf8');
   const guideTh = readFileSync(new URL('../docs/README_TH.md', import.meta.url), 'utf8');
   const sectionVi = extractChangelogSection(guideVi, pkgVersion);

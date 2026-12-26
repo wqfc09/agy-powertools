@@ -19,6 +19,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+
+      - name: Install devDependencies
+        run: npm ci
 
       - name: Verify version spots match tag
         run: |

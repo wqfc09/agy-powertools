@@ -65,6 +65,39 @@ test('lib/fork/native-ext.js exposes child view model helpers and public fork pr
   assert.equal(childTurns[0].id, 'child-child_a');
   assert.equal(childTurns[0].finalText, 'Done');
 
+  // When parent is no longer running, stale running child converges in viewTurns and viewModel.
+  const staleChildTurns = JSON.parse(JSON.stringify(ext.resolveViewTurns(true, { childId: 'child_b', status: 'running', steps: [] }, [], false, 'stale')));
+  assert.equal(staleChildTurns[0].status, 'stale');
+
+  // Focus bridge forwards childId and consumePendingChildFocus returns it once for matching session.
+  const listeners = new Map();
+  const opened = [];
+  const dispatched = [];
+  const fakeFrame = { contentWindow: { postMessage() {} } };
+  const bridgeSandbox = {
+    window: {
+      addEventListener(type, fn) { listeners.set(type, fn); },
+      dispatchEvent(ev) { dispatched.push(ev); }
+    },
+    CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
+    document: { querySelectorAll: () => [fakeFrame] },
+    location: { origin: 'https://host.local' }
+  };
+  bridgeSandbox.globalThis = bridgeSandbox;
+  vm.runInNewContext(extSrc, bridgeSandbox);
+  bridgeSandbox.__agyForkExt.installMcpCardBridge({ openExternalSubagent: sid => opened.push(sid) });
+  listeners.get('message')({
+    source: fakeFrame.contentWindow,
+    origin: 'agy-mcp-app://card',
+    data: { type: 'agy-powertools:card-request', action: 'focus', sessionId: 'sub_1234', childId: 'child_xyz', requestId: 'r1' }
+  });
+  assert.deepEqual(opened, ['sub_1234']);
+  assert.equal(dispatched.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(dispatched[0].detail)), { sessionId: 'sub_1234', childId: 'child_xyz' });
+  assert.equal(bridgeSandbox.__agyForkExt.consumePendingChildFocus('sub_other'), '');
+  assert.equal(bridgeSandbox.__agyForkExt.consumePendingChildFocus('sub_1234'), 'child_xyz');
+  assert.equal(bridgeSandbox.__agyForkExt.consumePendingChildFocus('sub_1234'), '');
+
   const proj = projectInfo();
   const repo = githubRepository(proj.githubUrl);
   assert.deepEqual(repo, { owner: 'wqfc09', repo: 'agy-powertools' });

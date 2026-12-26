@@ -8,12 +8,12 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.43%2B-0f172a" height="20" alt="Antigravity 2.33-2.43+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
   <!-- plugin-badges:end -->
-  <p><a href="README.md">简体中文</a> | <a href="docs/README_ZH_TW.md">繁體中文</a> | <strong>English</strong> | <a href="docs/README_FR.md">Français</a> | <a href="docs/README_JA.md">日本語</a> | <a href="docs/README_KO.md">한국어</a> | <a href="docs/README_DE.md">Deutsch</a> | <a href="docs/README_ES.md">Español</a> | <a href="docs/README_RU.md">Русский</a> | <a href="docs/README_VI.md">Tiếng Việt</a> | <a href="docs/README_PT_BR.md">Português (BR)</a> | <a href="docs/README_TR.md">Türkçe</a> | <a href="docs/README_TH.md">ไทย</a></p>
+  <p><a href="README.md">简体中文</a> | <a href="docs/README_ZH_TW.md">繁體中文</a> | <strong>English</strong> | <a href="docs/README_FR.md">Français</a> | <a href="docs/README_JA.md">日本語</a> | <a href="docs/README_KO.md">한국어</a> | <a href="docs/README_DE.md">Deutsch</a> | <a href="docs/README_ES.md">Español</a> | <a href="docs/README_RU.md">Русский</a> | <a href="docs/README_VI.md">Tiếng Việt</a> | <a href="docs/README_PT_BR.md">Português (BR)</a> | <a href="docs/README_TR.md">Türkçe</a> | <a href="docs/README_TH.md">ไทย</a> | <a href="docs/README_AR.md">العربية</a></p>
   <p>
     <a href="#screenshots">Screenshots</a> |
     <a href="#features">Features</a> |
@@ -327,6 +327,80 @@ The extensions below are maintained and published independently by community aut
 
 ## Changelog
 
+### v2.21.0-beta.29
+
+**Features**
+- **language** When Antigravity already uses the same language, its own translation is kept and the plugin only fills in missing text (#859)
+- **subagents** Set the context length of each custom provider model used by external subagents
+- **files** Hold Option / Alt and click a file to open it with the default app (PR #869)
+- **mods** Check installed curated plugins for updates on the "Plugins for Powertools" page. New versions are only shown, never installed automatically (#856, PR #866)
+- **remote-control** Add a "Usage for conversations on other devices" switch that can be turned off when those conversations load slowly; on by default (#845)
+
+**Bug Fixes**
+- **quota** Fix quota estimates becoming far too high or showing `-` after quota is restored mid-cycle, such as the Christmas reset (#862, #865)
+- **quota** Fix estimates that were too high when quota is charged a few minutes late, which was mistaken for usage on another device (#857)
+- **compatibility** Fix the plugin not appearing and reporting a false incompatibility after startup on slower computers (#858)
+- **fonts** Fix a possible freeze when dragging the scrollbar of the font list (#838)
+- **remote-control** Reduce loading stalls when reading older messages in conversations on other devices (#845)
+- **progress** Fix an old unfinished task list staying in Task Progress after later turns have ended (#864)
+- **sync** Reduce traffic to the sync folder; large histories now sync less often (#850)
+
+### v2.21.0-beta.28
+
+**Features**
+- **quota** The weekly quota burn curve now keeps the whole week, shows scale and date labels, and displays the remaining quota at each point on hover (#854, PR #855)
+
+**Bug Fixes**
+- **fonts** Fix the app freezing when the font list opens on computers with many installed fonts (#838, PR #848)
+- **remote-control** Fix conversations on other devices staying on the loading screen and older messages often failing to load (#845, PR #849)
+
+### v2.21.0-beta.27
+
+**Features**
+- **sidebar** Add a sidebar device switcher that filters projects, conversations, pinned and running chats by device; off by default (#805, PR #846)
+- **quota** Local offline quota snapshots can now be removed one by one. Only the local record is deleted, and it returns after you sign in to that account again (#842)
+- **subagents** Add an "Always use the permission above" switch that keeps subagents on the permission chosen in Settings, so the main chat cannot lower it; off by default (#836)
+
+<details>
+<summary>v2.21.0-beta.26 / v2.20.0</summary>
+
+### v2.21.0-beta.26
+
+**Bug Fixes**
+- **accounts** Fix auto-switch not triggering when the quota is used up but a small remainder is still shown. Candidate accounts are now found for Orchestrator (Neon / Carbon) and custom provider models, and accounts without the current model are skipped (#833)
+- **auto-allow** Fix auto-allow for permission prompts not working when Antigravity uses its own non-English interface (#840)
+- **providers** Fix CommandCode requests being rejected because the session ID was missing (#839)
+- **updates** Postpone automatic updates while external subagents are running, so their work is no longer interrupted (PR #844)
+- **install** Fix installs and updates failing when `.gemini` is on an exFAT drive (#843)
+- **git** Fix branches that share a name with a tag being listed incorrectly in the composer and failing to switch (PR #834)
+
+### v2.21.0-beta.25
+
+**Bug Fixes**
+- **prompt-enhance** Fix prompt enhancement dropping `@file` references and slash commands. Questions now stay questions instead of turning into requests to change code
+- **overview** Fix the Overview panel disappearing after the window moves between displays with different scaling (PR #832)
+- **proxy** Fix password-only proxies losing their password and failing to connect after an in-app restart (PR #827)
+- **subagents** Fix the original conversation being woken when another conversation had taken over waiting on an external subagent (#828)
+- **drafts** Fix a false "could not confirm it was sent" warning after sending messages with lists, headings, or quotes (PR #831)
+
+### v2.21.0-beta.24
+
+**Features**
+- **intent** Support intent prediction in the Side Question (`/btw`) input. It follows the Composer Intent Prediction switch, and `Tab` accepts a suggestion (#793, PR #811)
+- **docs** Add an Arabic guide (#566, PR #809)
+
+**Bug Fixes**
+- **translate** Fix whole thinking blocks being translated again after thinking ends. Finished paragraphs are kept and only missing ones are translated (#822)
+- **remote-control** Fix long Remote Control conversations not showing context, speed, and usage. Extremely long conversations may still not show them (PR #810)
+- **quota** Fix weekly quota records of different accounts affecting each other when multi-account is off and the account email is unavailable (#814)
+
+### v2.21.0-beta.23
+
+**Bug Fixes**
+- **compat** Support the updated Antigravity 2.43.0 settings row structure, fixing the compatibility guard error that blocked plugin startup after updating (#817, #819, PR #812)
+- **i18n** Support Antigravity 2.42+ / 2.43.0 official localized UI for sidebar group styling, conversation right-click menus, Copy final answer only, live session state detection, and Turkish duration labels (PR #821)
+- **subagents** Fix relative image attachment path validation on macOS when the workspace sits inside a symlinked directory
+
 ### v2.21.0-beta.22
 
 **Features**
@@ -356,9 +430,6 @@ The extensions below are maintained and published independently by community aut
 - **intent** Increase the output token budget for Gemini reasoning models in composer intent prediction so internal thinking does not leave empty suggestions (#795, PR #796)
 - **companion** Automatically refresh companion adapter quotas when settings change, when the window regains focus, or after a worker finishes (PR #790)
 - **macos** Detect renamed or repackaged Antigravity app bundles by app identifier rather than filename alone (PR #786)
-
-<details>
-<summary>v2.21.0-beta.19 / v2.20.0</summary>
 
 ### v2.21.0-beta.19
 

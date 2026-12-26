@@ -8,12 +8,12 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.43%2B-0f172a" height="20" alt="Antigravity 2.33-2.43+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
   <!-- plugin-badges:end -->
-  <p><a href="../README.md">简体中文</a> | <a href="README_ZH_TW.md">繁體中文</a> | <a href="../README_EN.md">English</a> | <a href="README_FR.md">Français</a> | <a href="README_JA.md">日本語</a> | <a href="README_KO.md">한국어</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_RU.md">Русский</a> | <strong>Tiếng Việt</strong> | <a href="README_PT_BR.md">Português (BR)</a> | <a href="README_TR.md">Türkçe</a> | <a href="README_TH.md">ไทย</a></p>
+  <p><a href="../README.md">简体中文</a> | <a href="README_ZH_TW.md">繁體中文</a> | <a href="../README_EN.md">English</a> | <a href="README_FR.md">Français</a> | <a href="README_JA.md">日本語</a> | <a href="README_KO.md">한국어</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_RU.md">Русский</a> | <strong>Tiếng Việt</strong> | <a href="README_PT_BR.md">Português (BR)</a> | <a href="README_TR.md">Türkçe</a> | <a href="README_TH.md">ไทย</a> | <a href="README_AR.md">العربية</a></p>
   <p>
     <a href="#ảnh-chụp-màn-hình">Ảnh chụp màn hình</a> |
     <a href="#tính-năng">Tính năng</a> |
@@ -327,6 +327,80 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 
 ## Lịch sử phiên bản
 
+### v2.21.0-beta.29
+
+**Tính năng mới**
+- **language** Khi Antigravity đã hiển thị cùng ngôn ngữ, bản dịch chính thức được ưu tiên và plugin chỉ bổ sung phần còn thiếu (#859)
+- **subagents** Có thể đặt độ dài ngữ cảnh cho từng mô hình của nhà cung cấp tùy chỉnh, dùng cho tác nhân phụ bên ngoài
+- **files** Giữ Option / Alt và nhấp vào tệp để mở bằng ứng dụng mặc định (PR #869)
+- **mods** Trang plugin đồng hành có thể kiểm tra bản cập nhật của các plugin chọn lọc đã cài. Chỉ thông báo phiên bản mới, không tự động cài đặt (#856, PR #866)
+- **remote-control** Thêm công tắc xem mức dùng của cuộc trò chuyện trên thiết bị khác, có thể tắt khi chúng tải chậm; mặc định bật (#845)
+
+**Sửa lỗi**
+- **quota** Sửa lỗi ước tính hạn mức quá cao hoặc hiển thị `-` sau khi hạn mức được khôi phục giữa chu kỳ, chẳng hạn đợt đặt lại Giáng sinh (#862, #865)
+- **quota** Sửa lỗi ước tính quá cao khi hạn mức bị trừ trễ vài phút và bị nhầm là mức dùng của thiết bị khác (#857)
+- **compatibility** Sửa lỗi plugin không hiển thị và báo sai là không tương thích sau khi khởi động trên máy cấu hình thấp (#858)
+- **fonts** Sửa lỗi có thể bị treo khi kéo thanh cuộn của danh sách phông chữ (#838)
+- **remote-control** Giảm tình trạng bị treo khi tải tin nhắn cũ trong cuộc trò chuyện trên thiết bị khác (#845)
+- **progress** Sửa lỗi danh sách việc cũ chưa xong vẫn hiển thị sau khi các lượt trò chuyện sau đã kết thúc (#864)
+- **sync** Giảm lưu lượng của thư mục đồng bộ; lịch sử lớn được đồng bộ thưa hơn (#850)
+
+### v2.21.0-beta.28
+
+**Tính năng mới**
+- **quota** Đường tiêu hao hạn mức tuần nay lưu trọn cả tuần, có thang đo và ngày, di chuột để xem hạn mức còn lại tại từng thời điểm (#854, PR #855)
+
+**Sửa lỗi**
+- **fonts** Sửa lỗi ứng dụng bị treo khi mở danh sách phông chữ trên máy cài nhiều phông chữ (#838, PR #848)
+- **remote-control** Sửa lỗi cuộc trò chuyện trên thiết bị khác cứ hiển thị đang tải và tin nhắn cũ thường không tải được (#845, PR #849)
+
+### v2.21.0-beta.27
+
+**Tính năng mới**
+- **sidebar** Thêm bộ chuyển thiết bị ở thanh bên để lọc dự án, cuộc trò chuyện, mục đã ghim và đang chạy theo thiết bị; mặc định tắt (#805, PR #846)
+- **quota** Có thể xóa từng bản ghi hạn mức ngoại tuyến cục bộ. Chỉ bản ghi trên máy này bị xóa và sẽ xuất hiện lại khi đăng nhập lại tài khoản đó (#842)
+- **subagents** Thêm công tắc “Luôn dùng quyền ở trên”, giữ tác nhân phụ ở quyền đã chọn trong Cài đặt và cuộc trò chuyện chính không thể hạ quyền; mặc định tắt (#836)
+
+<details>
+<summary>v2.21.0-beta.26 / v2.20.0</summary>
+
+### v2.21.0-beta.26
+
+**Sửa lỗi**
+- **accounts** Sửa lỗi không tự động chuyển tài khoản khi hạn mức đã hết nhưng vẫn hiển thị còn một ít. Nay có thể tìm được tài khoản phù hợp cho Orchestrator (Neon / Carbon) và mô hình của nhà cung cấp tùy chỉnh, đồng thời bỏ qua tài khoản không có mô hình hiện tại (#833)
+- **auto-allow** Sửa lỗi tự động cho phép yêu cầu quyền không hoạt động khi Antigravity dùng giao diện riêng không phải tiếng Anh (#840)
+- **providers** Sửa lỗi yêu cầu tới CommandCode bị từ chối vì thiếu mã phiên (#839)
+- **updates** Hoãn cập nhật tự động khi tác nhân phụ bên ngoài đang chạy để không làm gián đoạn công việc (PR #844)
+- **install** Sửa lỗi cài đặt và cập nhật thất bại khi `.gemini` nằm trên ổ đĩa exFAT (#843)
+- **git** Sửa lỗi nhánh trùng tên với thẻ hiển thị sai trong danh sách ở khung nhập và không chuyển được (PR #834)
+
+### v2.21.0-beta.25
+
+**Sửa lỗi**
+- **prompt-enhance** Sửa lỗi cải thiện câu lệnh làm mất tham chiếu `@tệp` và lệnh gạch chéo. Câu hỏi vẫn là câu hỏi, không biến thành yêu cầu sửa mã
+- **overview** Sửa lỗi bảng tổng quan biến mất sau khi di chuyển cửa sổ giữa các màn hình có tỷ lệ hiển thị khác nhau (PR #832)
+- **proxy** Sửa lỗi proxy chỉ có mật khẩu bị mất mật khẩu và không kết nối được sau khi khởi động lại trong ứng dụng (PR #827)
+- **subagents** Sửa lỗi cuộc trò chuyện ban đầu bị đánh thức khi cuộc trò chuyện khác đã tiếp quản việc chờ tác nhân phụ bên ngoài (#828)
+- **drafts** Sửa cảnh báo sai về việc không xác nhận được đã gửi sau khi gửi tin nhắn có danh sách, tiêu đề hoặc trích dẫn (PR #831)
+
+### v2.21.0-beta.24
+
+**Tính năng mới**
+- **intent** Hỗ trợ dự đoán ý định trong ô nhập câu hỏi phụ (`/btw`). Tính năng dùng chung công tắc dự đoán ý định hiện có, nhấn `Tab` để chấp nhận gợi ý (#793, PR #811)
+- **docs** Thêm hướng dẫn tiếng Ả Rập (#566, PR #809)
+
+**Sửa lỗi**
+- **translate** Sửa lỗi toàn bộ khối suy nghĩ bị dịch lại sau khi suy nghĩ kết thúc. Các đoạn đã dịch được giữ lại và chỉ dịch phần còn thiếu (#822)
+- **remote-control** Sửa lỗi cuộc trò chuyện Remote Control dài không hiển thị ngữ cảnh, tốc độ và mức sử dụng. Cuộc trò chuyện cực dài vẫn có thể không hiển thị (PR #810)
+- **quota** Sửa lỗi bản ghi hạn mức tuần của các tài khoản khác nhau ảnh hưởng lẫn nhau khi tắt chế độ nhiều tài khoản và không đọc được email tài khoản (#814)
+
+### v2.21.0-beta.23
+
+**Sửa lỗi**
+- **compat** Tương thích với cấu trúc dòng cài đặt mới của Antigravity 2.43.0, khắc phục lỗi cơ chế bảo vệ tương thích chặn nạp tiện ích sau khi cập nhật (#817, #819, PR #812)
+- **i18n** Hỗ trợ giao diện đa ngôn ngữ chính thức của Antigravity 2.42+ / 2.43.0 cho đồng bộ kiểu nhóm thanh bên, menu chuột phải, sao chép chỉ câu trả lời cuối, đọc trạng thái phiên trực tiếp và nhận diện nhãn thời lượng tiếng Thổ Nhĩ Kỳ (PR #821)
+- **subagents** Khắc phục lỗi kiểm tra đường dẫn ảnh tương đối trên macOS khi thư mục làm việc nằm trong đường dẫn liên kết tượng trưng
+
 ### v2.21.0-beta.22
 
 **Tính năng mới**
@@ -356,9 +430,6 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **intent** Tăng ngân sách token đầu ra cho các mô hình suy luận Gemini trong dự đoán ý định để tránh gợi ý rỗng (#795, PR #796)
 - **companion** Tự động làm mới hạn mức bộ chuyển đổi đồng hành khi thay đổi cài đặt, khi cửa sổ lấy lại tiêu điểm hoặc sau khi tác vụ hoàn tất (PR #790)
 - **macos** Nhận diện các gói ứng dụng Antigravity đã đổi tên hoặc đóng gói lại bằng mã định danh ứng dụng thay vì chỉ theo tên tệp (PR #786)
-
-<details>
-<summary>v2.21.0-beta.19 / v2.20.0</summary>
 
 ### v2.21.0-beta.19
 

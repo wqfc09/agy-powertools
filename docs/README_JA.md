@@ -8,12 +8,12 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.43%2B-0f172a" height="20" alt="Antigravity 2.33-2.43+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
   <!-- plugin-badges:end -->
-  <p><a href="../README.md">简体中文</a> | <a href="README_ZH_TW.md">繁體中文</a> | <a href="../README_EN.md">English</a> | <a href="README_FR.md">Français</a> | <strong>日本語</strong> | <a href="README_KO.md">한국어</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_RU.md">Русский</a> | <a href="README_VI.md">Tiếng Việt</a> | <a href="README_PT_BR.md">Português (BR)</a> | <a href="README_TR.md">Türkçe</a> | <a href="README_TH.md">ไทย</a></p>
+  <p><a href="../README.md">简体中文</a> | <a href="README_ZH_TW.md">繁體中文</a> | <a href="../README_EN.md">English</a> | <a href="README_FR.md">Français</a> | <strong>日本語</strong> | <a href="README_KO.md">한국어</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_RU.md">Русский</a> | <a href="README_VI.md">Tiếng Việt</a> | <a href="README_PT_BR.md">Português (BR)</a> | <a href="README_TR.md">Türkçe</a> | <a href="README_TH.md">ไทย</a> | <a href="README_AR.md">العربية</a></p>
   <p>
     <a href="#スクリーンショット">スクリーンショット</a> |
     <a href="#主な機能">主な機能</a> |
@@ -327,6 +327,80 @@ sh ./install.sh
 
 ## 変更履歴
 
+### v2.21.0-beta.29
+
+**新機能**
+- **language** Antigravity がすでに同じ言語で表示されている場合は公式の翻訳を優先し、プラグインは未翻訳の文言だけを補います (#859)
+- **subagents** カスタムプロバイダーのモデルごとに、外部サブエージェントで使うコンテキスト長を設定できます
+- **files** Option / Alt を押しながらファイルをクリックすると、既定のアプリで開けます (PR #869)
+- **mods** 「Powertools 用プラグイン」のページで、インストール済みの厳選プラグインの更新を確認できます。新しい版を表示するだけで、自動ではインストールしません (#856, PR #866)
+- **remote-control** 「他のデバイスの会話の使用量」スイッチを追加。会話の読み込みが遅い場合はオフにできます。既定ではオン (#845)
+
+**不具合修正**
+- **quota** クリスマスのリセットなど、周期の途中でクォータが回復した後に推定額が大幅に高くなる、または `-` と表示される問題を修正 (#862, #865)
+- **quota** クォータが数分遅れて差し引かれると他のデバイスの使用量と誤認され、推定が高くなる問題を修正 (#857)
+- **compatibility** 性能の低いパソコンで、起動後にプラグインが表示されず非互換と誤表示される問題を修正 (#858)
+- **fonts** フォント一覧のスクロールバーをドラッグすると固まることがある問題を修正 (#838)
+- **remote-control** 他のデバイスの会話で古いメッセージを読み込むときに止まりやすい問題を改善 (#845)
+- **progress** 後の会話が終わっても、タスク進捗に古い未完了リストが残る問題を修正 (#864)
+- **sync** 同期フォルダーの通信量を削減。データが多い場合は同期間隔を自動的に延ばします (#850)
+
+### v2.21.0-beta.28
+
+**新機能**
+- **quota** 週間クォータの消費曲線が 1 週間分の記録を保持するように変更。目盛りと日付を追加し、カーソルを合わせると各時点の残量を確認できます (#854, PR #855)
+
+**不具合修正**
+- **fonts** インストール済みフォントが多い環境で、フォント一覧を開くとアプリが固まる問題を修正 (#838, PR #848)
+- **remote-control** 他のデバイスの会話が読み込み中のままになり、過去のメッセージも読み込めないことが多い問題を修正 (#845, PR #849)
+
+### v2.21.0-beta.27
+
+**新機能**
+- **sidebar** サイドバーにデバイス切り替えを追加。プロジェクト、会話、ピン留め、実行中の会話をデバイス別に絞り込めます。既定ではオフ (#805, PR #846)
+- **quota** ローカルのオフラインクォータ記録を 1 件ずつ削除できるように変更。削除されるのはこのデバイスの記録のみで、そのアカウントに再度ログインすると再び表示されます (#842)
+- **subagents** 「常に上の権限を使用」スイッチを追加。オンにするとサブエージェントは設定で選んだ権限に固定され、メイン会話から下げられません。既定ではオフ (#836)
+
+<details>
+<summary>v2.21.0-beta.26 / v2.20.0</summary>
+
+### v2.21.0-beta.26
+
+**不具合修正**
+- **accounts** クォータを使い切っていてもわずかに残量が表示される場合に、アカウントが自動で切り替わらない問題を修正。Orchestrator (Neon / Carbon) やカスタムプロバイダーのモデルでも候補アカウントを選べるようになり、現在のモデルに対応しないアカウントには切り替わりません (#833)
+- **auto-allow** Antigravity 公式の日本語など英語以外の表示で、権限確認の自動許可が動作しない問題を修正 (#840)
+- **providers** CommandCode へのリクエストが、セッション ID がないために拒否される問題を修正 (#839)
+- **updates** 外部サブエージェントの実行中は自動更新を延期し、実行中の作業を中断しないように変更 (PR #844)
+- **install** `.gemini` が exFAT ドライブにある場合にインストールと更新が失敗する問題を修正 (#843)
+- **git** タグと同名のブランチが入力欄の一覧に正しく表示されず、切り替えられない問題を修正 (PR #834)
+
+### v2.21.0-beta.25
+
+**不具合修正**
+- **prompt-enhance** プロンプト強化で `@ファイル` 参照とスラッシュコマンドが失われる問題を修正。質問の下書きは質問のまま保たれ、コード変更の依頼に変わりません
+- **overview** 拡大率の異なるディスプレイ間でウィンドウを移動すると、右側の概要パネルが消える問題を修正 (PR #832)
+- **proxy** パスワードのみのプロキシが、アプリ内での再起動後にパスワードを失い接続できなくなる問題を修正 (PR #827)
+- **subagents** 別の会話が外部サブエージェントの待機を引き継いだ後も、完了時に元の会話が再開される問題を修正 (#828)
+- **drafts** リスト、見出し、引用を含むメッセージの送信後に、送信を確認できないという誤った警告が出る問題を修正 (PR #831)
+
+### v2.21.0-beta.24
+
+**新機能**
+- **intent** サイド質問（`/btw`）の入力欄で意図予測に対応。既存の入力欄の意図予測スイッチに従い、`Tab` で候補を採用できます (#793, PR #811)
+- **docs** アラビア語ガイドを追加 (#566, PR #809)
+
+**不具合修正**
+- **translate** 思考の終了後にブロック全体が再翻訳される問題を修正。翻訳済みの段落は保持し、不足分だけを翻訳します (#822)
+- **remote-control** 長い Remote Control 会話でコンテキスト、速度、使用量が表示されない問題を修正。極端に長い会話では引き続き表示されない場合があります (PR #810)
+- **quota** マルチアカウントが無効でアカウントのメールアドレスを取得できない場合に、異なるアカウントの週間クォータ記録が互いに影響する問題を修正 (#814)
+
+### v2.21.0-beta.23
+
+**不具合修正**
+- **compat** Antigravity 2.43.0 の設定行コンポーネント変更に対応し、アップデート後に互換性保護が作動してプラグインを読み込めなくなる問題を修正 (#817, #819, PR #812)
+- **i18n** Antigravity 2.42+ / 2.43.0 の公式多言語 UI におけるサイドバーグループ表示の同期、右クリックメニュー、最終回答のみコピー、ライブ状態取得、およびトルコ語の所要時間ラベル認識を修正 (PR #821)
+- **subagents** macOS でシンボリックリンク配下のワークスペースを使用している場合に、外部サブエージェントの相対パス画像チェックが誤検出される問題を修正
+
 ### v2.21.0-beta.22
 
 **新機能**
@@ -356,9 +430,6 @@ sh ./install.sh
 - **intent** 入力予測で Gemini 推論モデルの出力トークン上限を引き上げ、推論消費により候補が空になる不具合を修正 (#795, PR #796)
 - **companion** 設定変更、ウィンドウ再フォーカス、ワーカー完了時に連携アダプターのクォータを自動更新 (PR #790)
 - **macos** リネームや再パッケージされた Antigravity.app をファイル名だけでなくアプリ識別子でも検出するよう修正 (PR #786)
-
-<details>
-<summary>v2.21.0-beta.19 / v2.20.0</summary>
 
 ### v2.21.0-beta.19
 

@@ -8,12 +8,12 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.43%2B-0f172a" height="20" alt="Antigravity 2.33-2.43+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
   <!-- plugin-badges:end -->
-  <p><a href="../README.md">简体中文</a> | <strong>繁體中文</strong> | <a href="../README_EN.md">English</a> | <a href="README_FR.md">Français</a> | <a href="README_JA.md">日本語</a> | <a href="README_KO.md">한국어</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_RU.md">Русский</a> | <a href="README_VI.md">Tiếng Việt</a> | <a href="README_PT_BR.md">Português (BR)</a> | <a href="README_TR.md">Türkçe</a> | <a href="README_TH.md">ไทย</a></p>
+  <p><a href="../README.md">简体中文</a> | <strong>繁體中文</strong> | <a href="../README_EN.md">English</a> | <a href="README_FR.md">Français</a> | <a href="README_JA.md">日本語</a> | <a href="README_KO.md">한국어</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_RU.md">Русский</a> | <a href="README_VI.md">Tiếng Việt</a> | <a href="README_PT_BR.md">Português (BR)</a> | <a href="README_TR.md">Türkçe</a> | <a href="README_TH.md">ไทย</a> | <a href="README_AR.md">العربية</a></p>
   <p>
     <a href="#介面預覽">介面預覽</a> |
     <a href="#主要功能">主要功能</a> |
@@ -327,6 +327,80 @@ sh ./install.sh
 
 ## 更新日誌
 
+### v2.21.0-beta.29
+
+**新功能**
+- **language** Antigravity 已顯示為同一種語言時優先使用官方翻譯，外掛只補充官方沒有翻譯的文字 (#859)
+- **subagents** 自訂供應商可以為每個模型填寫上下文長度，用於外部子智能體
+- **files** 按住 Option / Alt 點擊檔案，可直接用電腦的預設應用程式開啟 (PR #869)
+- **mods** 「外掛的外掛」頁面可以檢查已安裝精選外掛的更新，只提示新版本，不會自動安裝 (#856, PR #866)
+- **remote-control** 新增「其他裝置對話的用量」開關，遠端對話載入緩慢時可以關閉，預設開啟 (#845)
+
+**問題修復**
+- **quota** 修復週期中途恢復額度後（例如聖誕重置），推算金額嚴重虛高或顯示為 `-` 的問題 (#862, #865)
+- **quota** 修復額度延遲幾分鐘扣除時被當成其他裝置的用量，導致推算偏高的問題 (#857)
+- **compatibility** 修復效能較低的電腦啟動後外掛介面不顯示，並誤報不相容的問題 (#858)
+- **fonts** 修復拖曳字型列表的捲軸時可能卡死的問題 (#838)
+- **remote-control** 改善檢視其他裝置對話的較早訊息時載入卡住的問題 (#845)
+- **progress** 修復後續對話結束後，任務進度仍顯示舊的未完成清單的問題 (#864)
+- **sync** 減少同步目錄的讀寫流量，資料較多時會自動延長同步間隔 (#850)
+
+### v2.21.0-beta.28
+
+**新功能**
+- **quota** 週額度消耗曲線可保留整週記錄，新增刻度和日期，滑鼠懸停可檢視每個時間點的剩餘額度 (#854, PR #855)
+
+**問題修復**
+- **fonts** 修復安裝的字型較多時，開啟字型選擇列表會卡死的問題 (#838, PR #848)
+- **remote-control** 修復開啟其他裝置上的對話時一直顯示載入中、歷史訊息也經常載入失敗的問題 (#845, PR #849)
+
+### v2.21.0-beta.27
+
+**新功能**
+- **sidebar** 新增側欄裝置切換器，可依裝置篩選左側的專案、對話、釘選與進行中分組，預設關閉 (#805, PR #846)
+- **quota** 「本機離線額度記錄」中的每筆記錄可單獨移除，只刪除本機記錄，再次登入該帳號後會重新出現 (#842)
+- **subagents** 新增「始終使用上方權限」開關，開啟後子智慧體固定使用設定中選擇的權限，主對話不能調低，預設關閉 (#836)
+
+<details>
+<summary>v2.21.0-beta.26 / v2.20.0</summary>
+
+### v2.21.0-beta.26
+
+**問題修復**
+- **accounts** 修復額度實際已用完但仍顯示剩餘少量時不自動切換帳號的問題；使用 Orchestrator (Neon / Carbon) 或自訂供應商模型時可以正常選擇候選帳號，也不再切到不支援目前模型的帳號 (#833)
+- **auto-allow** 修復 Antigravity 使用官方中文等非英文介面時，自動允許權限審批不生效的問題 (#840)
+- **providers** 修復使用 CommandCode 供應商時，請求因缺少工作階段識別碼而被拒絕的問題 (#839)
+- **updates** 外部子智慧體執行期間延後自動更新，不再中斷正在執行的任務 (PR #844)
+- **install** 修復 `.gemini` 位於 exFAT 磁碟分割區時安裝與更新失敗的問題 (#843)
+- **git** 修復分支與標籤同名時，輸入框分支清單顯示錯誤且無法切換的問題 (PR #834)
+
+### v2.21.0-beta.25
+
+**問題修復**
+- **prompt-enhance** 修復提示詞增強後 `@檔案` 引用和斜線指令標籤遺失的問題；提問類草稿增強後仍是提問，不會變成修改程式碼的要求
+- **overview** 修復視窗在不同縮放比例的顯示器之間移動後，右側概覽面板消失的問題 (PR #832)
+- **proxy** 修復只填密碼的代理在應用內重新啟動後遺失密碼、無法連線的問題 (PR #827)
+- **subagents** 修復另一個會話接手等待外部子代理後，任務完成時仍喚醒原會話的問題 (#828)
+- **drafts** 修復傳送帶有清單、標題或引用的訊息後，誤報「無法確認是否已傳送」的問題 (PR #831)
+
+### v2.21.0-beta.24
+
+**新功能**
+- **intent** 旁問（`/btw`）輸入框支援意圖預測，跟隨「輸入框意圖預測」開關，按 `Tab` 採納建議 (#793, PR #811)
+- **docs** 新增阿拉伯語使用指南 (#566, PR #809)
+
+**問題修復**
+- **translate** 修復思考結束後整段重新翻譯的問題，已譯好的段落會保留，只補譯缺少的部分 (#822)
+- **remote-control** 修復較長的遠端控制會話不顯示上下文、速度與用量的問題；特別長的會話仍可能不顯示 (PR #810)
+- **quota** 修復未啟用多帳號且讀不到帳號信箱時，不同帳號的週限額記錄互相影響的問題 (#814)
+
+### v2.21.0-beta.23
+
+**問題修復**
+- **compat** 適配 Antigravity 2.43.0 的設定列結構變更，修復升級後觸發相容保護導致外掛無法載入的問題 (#817, #819, PR #812)
+- **i18n** 適配 Antigravity 2.42+ / 2.43.0 官方多語系介面下的側邊欄分組樣式同步、右鍵選單、僅複製最終回答、對話狀態讀取與土耳其語耗時標籤辨識 (PR #821)
+- **subagents** 修復 macOS 下工作區位於符號連結目錄時外部子代理相對路徑圖片驗證誤報的問題
+
 ### v2.21.0-beta.22
 
 **新功能**
@@ -356,9 +430,6 @@ sh ./install.sh
 - **intent** 提高 Gemini 推理模型在輸入框意圖預測中的輸出上限，修復思考耗盡額度導致回傳空建議的問題 (#795, PR #796)
 - **companion** 伴生配接器額度支援在設定變更、視窗重新聚焦及任務完成後自動重新整理 (PR #790)
 - **macos** 透過應用程式識別碼辨識更名或重新打包的 Antigravity.app，不再僅依檔名比對 (PR #786)
-
-<details>
-<summary>v2.21.0-beta.19 / v2.20.0</summary>
 
 ### v2.21.0-beta.19
 

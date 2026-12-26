@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import fs, { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -94,6 +95,15 @@ async function callTool(mcp, name, args = {}) {
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function isProcessDead(pid) {
+  try {
+    process.kill(pid, 0);
+    return false;
+  } catch (err) {
+    return err.code === 'ESRCH';
+  }
 }
 
 // ---------------------------------------------------------------- unit tests
@@ -414,10 +424,16 @@ test('the queue recovers a dead writer, expires stale replies and keeps only the
     timeout: 5000, windowsHide: true, encoding: 'utf8'
   });
   assert.equal(lockOwner.status, 0, lockOwner.stderr);
-  const first = createWorkerQuestion({ dataDir, sessionId, runId, question: 'Proceed?', now: 1000, expiresAt: 1100 });
+  const deadOwnerDeadline = Date.now() + 5000;
+  while (!isProcessDead(lockOwner.pid) && Date.now() < deadOwnerDeadline) await sleep(10);
+  assert.equal(isProcessDead(lockOwner.pid), true, 'the spawned lock writer must exit before recovery is checked');
+
+  const createdAt = 1000;
+  const expiresAt = createdAt + 5000;
+  const first = createWorkerQuestion({ dataDir, sessionId, runId, question: 'Proceed?', now: createdAt, expiresAt });
   assert.equal(first.ok, true, first.error);
-  assert.equal(getWorkerCommsState({ dataDir, sessionId, runId, now: 1100 }).pendingQuestion, null);
-  assert.equal(enqueueSteeringMessage({ dataDir, sessionId, runId, replyTo: first.question.id, body: 'Yes', now: 1100 }).code, 'question-not-pending');
+  assert.equal(getWorkerCommsState({ dataDir, sessionId, runId, now: expiresAt }).pendingQuestion, null);
+  assert.equal(enqueueSteeringMessage({ dataDir, sessionId, runId, replyTo: first.question.id, body: 'Yes', now: expiresAt }).code, 'question-not-pending');
 
   writeFileSync(lockPath, `${process.pid}.22222222-2222-2222-2222-222222222222`);
   const timeout = await waitForQuestionAnswer({ dataDir, sessionId, questionId: first.question.id, waitMs: 0 });
@@ -425,7 +441,7 @@ test('the queue recovers a dead writer, expires stale replies and keeps only the
   assert.ok(existsSync(lockPath), 'a live writer keeps its lock');
   rmSync(lockPath);
 
-  assert.equal(enqueueSteeringMessage({ dataDir, sessionId, runId, body: 'Try again later', now: 1100 }).ok, true);
+  assert.equal(enqueueSteeringMessage({ dataDir, sessionId, runId, body: 'Try again later', now: expiresAt }).ok, true);
   resolveAbandonedQuestions({ dataDir, sessionId, runId, status: 'failed' });
   assert.equal(getWorkerCommsState({ dataDir, sessionId, runId }).pendingSteeringCount, 0);
   const resumed = createWorkerQuestion({ dataDir, sessionId, runId: 'run_resume', question: 'Try again?' });
@@ -1230,4 +1246,22 @@ test('steering module and helper surfaces never use forbidden middle dots or per
     assert.equal(FORBIDDEN_DOT_RE.test(content), false, `Forbidden middle dot found in ${relative}`);
     assert.equal(new RegExp('node' + ':sqlite').test(content), false, `SQLite usage is forbidden in ${relative}`);
   }
+});
+
+test('steering works on file systems without hard links and still respects a held lock (#843)', t => {
+  const tmp = makeTempDir();
+  t.mock.method(fs, 'linkSync', () => { throw Object.assign(new Error('EISDIR: illegal operation on a directory, link'), { code: 'EISDIR' }); });
+  syncBuiltinESMExports();
+  t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); tmp.clean(); });
+  const dataDir = join(tmp.dir, 'data');
+  const target = { dataDir, sessionId: 'ext_exfat1' };
+  assert.equal(enqueueSteeringMessage({ ...target, body: 'first' }).ok, true);
+
+  const comms = join(dataDir, 'external-workers', 'comms');
+  assert.deepEqual(readdirSync(comms), ['ext_exfat1.json']);
+  const lock = join(comms, 'ext_exfat1.lock');
+  writeFileSync(lock, `${process.pid}.${'a'.repeat(8)}-${'b'.repeat(27)}`);
+  assert.equal(enqueueSteeringMessage({ ...target, body: 'blocked' }).code, 'steer-lock-busy');
+  rmSync(lock);
+  assert.deepEqual(consumePendingSteeringMessages(target).messages.map(message => message.body), ['first']);
 });

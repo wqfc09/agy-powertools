@@ -8,12 +8,12 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="Licencia MIT" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.43%2B-0f172a" height="20" alt="Antigravity 2.33-2.43+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Plataforma" />
   </p>
   <!-- plugin-badges:end -->
-  <p><a href="../README.md">简体中文</a> | <a href="README_ZH_TW.md">繁體中文</a> | <a href="../README_EN.md">English</a> | <a href="README_FR.md">Français</a> | <a href="README_JA.md">日本語</a> | <a href="README_KO.md">한국어</a> | <a href="README_DE.md">Deutsch</a> | <strong>Español</strong> | <a href="README_RU.md">Русский</a> | <a href="README_VI.md">Tiếng Việt</a> | <a href="README_PT_BR.md">Português (BR)</a> | <a href="README_TR.md">Türkçe</a> | <a href="README_TH.md">ไทย</a></p>
+  <p><a href="../README.md">简体中文</a> | <a href="README_ZH_TW.md">繁體中文</a> | <a href="../README_EN.md">English</a> | <a href="README_FR.md">Français</a> | <a href="README_JA.md">日本語</a> | <a href="README_KO.md">한국어</a> | <a href="README_DE.md">Deutsch</a> | <strong>Español</strong> | <a href="README_RU.md">Русский</a> | <a href="README_VI.md">Tiếng Việt</a> | <a href="README_PT_BR.md">Português (BR)</a> | <a href="README_TR.md">Türkçe</a> | <a href="README_TH.md">ไทย</a> | <a href="README_AR.md">العربية</a></p>
   <p>
     <a href="#capturas-de-pantalla">Capturas de pantalla</a> |
     <a href="#funciones">Funciones</a> |
@@ -327,6 +327,80 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 
 ## Registro de cambios
 
+### v2.21.0-beta.29
+
+**Novedades**
+- **language** Si Antigravity ya usa el mismo idioma, se conserva su propia traducción y el plugin solo completa el texto que falta (#859)
+- **subagents** Se puede definir la longitud de contexto de cada modelo de proveedor personalizado para los subagentes externos
+- **files** Mantén pulsada Option / Alt y haz clic en un archivo para abrirlo con la aplicación predeterminada (PR #869)
+- **mods** La página de plugins complementarios permite buscar actualizaciones de los plugins seleccionados instalados. Solo avisa de las versiones nuevas, nunca las instala automáticamente (#856, PR #866)
+- **remote-control** Nuevo interruptor para el uso de conversaciones de otros dispositivos, que puedes desactivar si cargan despacio; activado por defecto (#845)
+
+**Correcciones**
+- **quota** Se corrigen las estimaciones de cuota muy infladas o mostradas como `-` tras restaurarse la cuota a mitad de ciclo, como en el reinicio de Navidad (#862, #865)
+- **quota** Se corrigen las estimaciones demasiado altas cuando la cuota se descuenta con unos minutos de retraso y se tomaba por uso de otro dispositivo (#857)
+- **compatibility** Se corrige que el plugin no apareciera y avisara de una incompatibilidad falsa al iniciar en equipos lentos (#858)
+- **fonts** Se corrige un posible bloqueo al arrastrar la barra de desplazamiento de la lista de fuentes (#838)
+- **remote-control** Se reducen los bloqueos al cargar mensajes antiguos en conversaciones de otros dispositivos (#845)
+- **progress** Se corrige que una lista de tareas antigua sin terminar siguiera visible tras acabar los turnos posteriores (#864)
+- **sync** Se reduce el tráfico de la carpeta de sincronización; los historiales grandes se sincronizan con menos frecuencia (#850)
+
+### v2.21.0-beta.28
+
+**Novedades**
+- **quota** La curva de consumo semanal ahora conserva toda la semana, muestra escala y fechas, e indica la cuota restante de cada punto al pasar el cursor (#854, PR #855)
+
+**Correcciones**
+- **fonts** Se corrige el bloqueo de la aplicación al abrir la lista de fuentes cuando hay muchas fuentes instaladas (#838, PR #848)
+- **remote-control** Se corrigen las conversaciones de otros dispositivos que se quedaban cargando y los mensajes antiguos que a menudo no se cargaban (#845, PR #849)
+
+### v2.21.0-beta.27
+
+**Novedades**
+- **sidebar** Nuevo selector de dispositivo en la barra lateral para filtrar por dispositivo los proyectos, las conversaciones y los chats fijados y en curso; desactivado por defecto (#805, PR #846)
+- **quota** Los registros locales de cuota sin conexión se pueden eliminar uno a uno. Solo se borra el registro local y vuelve a aparecer al iniciar sesión de nuevo en esa cuenta (#842)
+- **subagents** Nuevo interruptor «Usar siempre el permiso de arriba»: los subagentes mantienen el permiso elegido en Ajustes y el chat principal no puede reducirlo; desactivado por defecto (#836)
+
+<details>
+<summary>v2.21.0-beta.26 / v2.20.0</summary>
+
+### v2.21.0-beta.26
+
+**Correcciones**
+- **accounts** Se corrige que el cambio automático de cuenta no se activara cuando la cuota estaba agotada pero aún se mostraba un pequeño resto. Ahora se encuentran cuentas candidatas para Orchestrator (Neon / Carbon) y modelos de proveedores personalizados, y se omiten las cuentas sin el modelo actual (#833)
+- **auto-allow** Se corrige que la autorización automática de permisos no funcionara cuando Antigravity usa su propia interfaz en un idioma distinto del inglés (#840)
+- **providers** Se corrige el rechazo de las solicitudes a CommandCode por falta del identificador de sesión (#839)
+- **updates** Las actualizaciones automáticas se aplazan mientras haya subagentes externos en ejecución, para no interrumpir su trabajo (PR #844)
+- **install** Se corrigen los fallos de instalación y actualización cuando `.gemini` está en una unidad exFAT (#843)
+- **git** Se corrige que las ramas con el mismo nombre que una etiqueta aparecieran mal en la lista del cuadro de entrada y no se pudiera cambiar a ellas (PR #834)
+
+### v2.21.0-beta.25
+
+**Correcciones**
+- **prompt-enhance** La mejora de prompts ya no elimina las referencias `@archivo` ni los comandos de barra. Las preguntas siguen siendo preguntas y no se convierten en peticiones de cambiar código
+- **overview** Se corrige la desaparición del panel de resumen al mover la ventana entre pantallas con distinta escala (PR #832)
+- **proxy** Se corrige que los proxies con solo contraseña la perdieran y no conectaran tras reiniciar desde la aplicación (PR #827)
+- **subagents** Se corrige que se reactivara la conversación original cuando otra había asumido la espera de un subagente externo (#828)
+- **drafts** Se corrige un aviso falso de envío no confirmado tras enviar mensajes con listas, títulos o citas (PR #831)
+
+### v2.21.0-beta.24
+
+**Novedades**
+- **intent** Predicción de intención en el cuadro de preguntas paralelas (`/btw`). Sigue el interruptor de predicción de intención existente y `Tab` acepta la sugerencia (#793, PR #811)
+- **docs** Se añade una guía en árabe (#566, PR #809)
+
+**Correcciones**
+- **translate** Se corrige la retraducción completa de los bloques de razonamiento al terminar. Los párrafos ya traducidos se conservan y solo se traducen los que faltan (#822)
+- **remote-control** Se corrige la falta de contexto, velocidad y uso en conversaciones largas de Remote Control. En conversaciones extremadamente largas aún pueden no mostrarse (PR #810)
+- **quota** Se corrige que los registros de cuota semanal de distintas cuentas se afectaran entre sí cuando el modo multicuenta está desactivado y no se puede leer el correo de la cuenta (#814)
+
+### v2.21.0-beta.23
+
+**Correcciones**
+- **compat** Adaptación a la nueva estructura de filas de ajustes en Antigravity 2.43.0 para corregir el bloqueo por compatibilidad al iniciar el plugin tras actualizar (#817, #819, PR #812)
+- **i18n** Compatibilidad con la interfaz multilingüe oficial de Antigravity 2.42+ / 2.43.0 para estilos de grupos laterales, menú contextual, copiar solo la respuesta final, estado en vivo y etiquetas de duración en turco (PR #821)
+- **subagents** Corrección de la validación de rutas relativas de imágenes en macOS cuando el espacio de trabajo está en un directorio con enlace simbólico
+
 ### v2.21.0-beta.22
 
 **Novedades**
@@ -356,9 +430,6 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **intent** Aumentado el límite de tokens de salida para modelos de razonamiento Gemini en la predicción de intención para evitar sugerencias vacías (#795, PR #796)
 - **companion** Actualización automática de cuotas de adaptadores complementarios al cambiar ajustes, recuperar el foco o finalizar un worker (PR #790)
 - **macos** Reconocimiento de aplicaciones Antigravity renombradas o reempaquetadas mediante su identificador de aplicación y no solo por el nombre del archivo (PR #786)
-
-<details>
-<summary>v2.21.0-beta.19 / v2.20.0</summary>
 
 ### v2.21.0-beta.19
 

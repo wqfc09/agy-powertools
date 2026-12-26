@@ -3182,3 +3182,291 @@ test('collectActiveChildren, runningConversationIds, and activeChildStatusMap fi
 
   adapter.dispose();
 });
+
+test('Antigravity 2.42+/2.43.0 official i18n: readLiveAgentState and refreshSidebarList work without English aria-labels', async t => {
+  const { JSDOM } = await import('jsdom');
+  const { window } = new JSDOM(`
+    <div role="navigation" aria-label="边栏" class="h-full w-full flex flex-col pb-2 bg-sidebar">
+      <div data-testid="sidebar-navigation-items"><a href="/customizations">插件</a></div>
+    </div>
+    <div data-testid="conversation-view">
+      <div data-testid="agent-input-box">
+        <div role="textbox" aria-label="消息输入框"></div>
+      </div>
+    </div>
+  `);
+  t.after(() => window.close());
+  const { document } = window;
+  const navDiv = document.querySelector('[role="navigation"]');
+  const inputBox = document.querySelector('[data-testid="agent-input-box"]');
+
+  let sidebarState = { onlyShowFirstFewConvos: { p1: false } };
+  let dispatchCount = 0;
+  navDiv['__reactFiber$sb'] = {
+    memoizedState: {
+      memoizedState: sidebarState,
+      queue: {
+        dispatch(updater) {
+          dispatchCount++;
+          sidebarState = typeof updater === 'function' ? updater(sidebarState) : updater;
+          navDiv['__reactFiber$sb'].memoizedState.memoizedState = sidebarState;
+        }
+      }
+    }
+  };
+
+  const liveAgentState = {
+    conversationId: 'conv-zh-243',
+    status: 2,
+    turns: [{ startStepIndex: 0 }],
+    trajectorySlice: {
+      stepsSlice: { startIndex: 0 },
+      stepsInSlice: [
+        { status: 3, step: { case: 'userInput', value: { userResponse: 'hi' } } },
+        { status: 2, step: { case: 'runCommand', value: {} }, metadata: { toolCall: { name: 'run_command' } } }
+      ]
+    }
+  };
+  inputBox['__reactFiber$input'] = {
+    return: {
+      tag: 10,
+      memoizedProps: {
+        value: {
+          cascadeContext: {
+            state: {
+              agentStateProvider: { getState: () => liveAgentState }
+            }
+          }
+        }
+      },
+      return: null
+    }
+  };
+
+  const nativeFlat = args => args.groups;
+  const context = vm.createContext({
+    document,
+    location: { pathname: '/c/conv-zh-243' },
+    __agyNativeBindings: { names: { resolve: 'sjc', segment: 'Yyc', menu: 'lHc', sidebarItems: 's0d' } },
+    s0d: nativeFlat
+  });
+  vm.runInContext(readFileSync(new URL('../lib/native-client.js', import.meta.url), 'utf8'), context);
+  const adapter = context.__agyNativeAdapter;
+
+  // 1. executionState finds live state via [data-testid="agent-input-box"] even when aria-label is localized ("消息输入框")
+  const exec = adapter.executionState('conv-zh-243');
+  assert.equal(exec?.conversationId, 'conv-zh-243');
+  assert.equal(exec?.status, 2);
+
+  // 2. refreshSidebarList finds <div role="navigation" class="... bg-sidebar"> via sidebar-navigation-items closest()
+  adapter.setEnabled(true);
+  adapter.setSidebarProjectLimit(3);
+  assert.equal(dispatchCount, 1);
+
+  adapter.dispose();
+});
+
+test('Issue #793: sideQuestionSurface/sideQuestionTurns preserve global fiber(), isolate parent agentState, and return full turn text', () => {
+  const longBody = `${'A'.repeat(900)}${'M'.repeat(1200)}${'Z'.repeat(2100)}`;
+  const sideState = {
+    conversationId: 'sq-client-1',
+    status: 1,
+    turns: [{ startStepIndex: 0 }, { startStepIndex: 2 }],
+    trajectorySlice: {
+      stepsInSlice: [
+        { step: { case: 'userInput', value: { items: [{ chunk: { case: 'text', value: 'First side question' } }] } } },
+        { step: { case: 'plannerResponse', value: { modifiedResponse: 'First side answer' } } },
+        { step: { case: 'userInput', value: { items: [{ chunk: { case: 'text', value: 'Second side question' } }] } } },
+        { step: { case: 'plannerResponse', value: { response: longBody } } },
+        { step: { case: 'notifyUser', value: { message: 'Tail notification' } } }
+      ]
+    }
+  };
+  const parentState = {
+    conversationId: 'main-conv-1',
+    status: 2,
+    trajectorySlice: {
+      stepsInSlice: [
+        { step: { case: 'userInput', value: { items: [{ chunk: { case: 'text', value: 'PARENT SECRET TURN' } }] } } },
+        { step: { case: 'plannerResponse', value: { response: 'PARENT SECRET REPLY' } } }
+      ]
+    }
+  };
+  let sideReduxRunning = false;
+  const reduxStore = {
+    getState: () => ({
+      trajectorySummaries: {
+        summaries: {
+          'main-conv-1': { status: 2 },
+          'sq-client-1': { status: 1, isSideQuestion: true, parentCascadeId: 'main-conv-1', stepCount: 5 }
+        }
+      },
+      sideQuestion: {
+        states: {
+          'main-conv-1': { cascadeId: 'sq-client-1', status: sideReduxRunning ? 2 : 1 }
+        }
+      }
+    }),
+    dispatch() {}
+  };
+
+  // Outer main conversation fiber carrying parent active agentState and isRunning=true.
+  const storeFiber = {
+    tag: 10,
+    type: {},
+    memoizedProps: { value: { store: reduxStore } },
+    return: null
+  };
+  const mainFiber = {
+    tag: 10,
+    type: {},
+    memoizedProps: {
+      cascadeId: 'main-conv-1',
+      isRunning: true,
+      value: { cascadeContext: { cascadeId: 'main-conv-1', state: { agentStateProvider: { getState: () => parentState } } } }
+    },
+    return: storeFiber
+  };
+
+  // 1) Side question composer where fiber lives on parentElement (not the leaf editor itself).
+  const sideFiber = {
+    tag: 10,
+    type: {},
+    memoizedProps: {
+      isSideQuestion: true,
+      parentCascadeId: 'main-conv-1',
+      cascadeId: 'sq-client-1',
+      value: { cascadeContext: { state: { agentStateProvider: { getState: () => sideState } } } }
+    },
+    return: mainFiber
+  };
+  const sideContainer = {
+    '__reactFiber$sq': sideFiber,
+    parentElement: null,
+    getAttribute: attr => (attr === 'data-cascade-id' ? 'sq-client-1' : null),
+    closest(sel) { return sel.includes('side-question-tab-conversation') ? this : null; }
+  };
+  const sideLeafWithoutFiber = {
+    parentElement: sideContainer,
+    closest(sel) { return sideContainer.closest(sel); }
+  };
+
+  // 2) Side question mounted inside main conversation with NO own agentState yet: must NOT adopt parentState or parent isRunning.
+  const emptySideFiber = {
+    tag: 10,
+    type: {},
+    memoizedProps: { isSideQuestion: true, parentCascadeId: 'main-conv-1', cascadeId: 'sq-empty-2' },
+    return: mainFiber
+  };
+  const emptySideEl = {
+    '__reactFiber$sq': emptySideFiber,
+    parentElement: null,
+    closest(sel) { return sel.includes('side-question-tab-conversation') ? this : null; }
+  };
+
+  // 3) Regular main composer: sideQuestionSurface/sideQuestionTurns must return null.
+  const mainComposerEl = {
+    '__reactFiber$sq': mainFiber,
+    parentElement: null,
+    closest() { return null; }
+  };
+
+  const context = vm.createContext({
+    location: { pathname: '/c/main-conv-1' },
+    document: { querySelector: () => mainComposerEl, querySelectorAll: () => [] }
+  });
+  vm.runInContext(readFileSync(new URL('../lib/native-client.js', import.meta.url), 'utf8'), context);
+  const adapter = context.__agyNativeAdapter;
+
+  // Global fiber() contract MUST remain unchanged (no parentElement climbing).
+  assert.equal(adapter.fiber(sideLeafWithoutFiber), undefined, 'Global fiber() must not walk parentElement');
+  assert.equal(adapter.fiber(sideContainer), sideFiber);
+
+  // Side question surface resolves via local parent fiber walk and honors Redux running transitions.
+  assert.deepEqual(JSON.parse(JSON.stringify(adapter.sideQuestionSurface(sideLeafWithoutFiber))), {
+    isSideQuestion: true,
+    conversationId: 'sq-client-1',
+    parentId: 'main-conv-1',
+    running: false
+  });
+  sideReduxRunning = true;
+  assert.deepEqual(JSON.parse(JSON.stringify(adapter.sideQuestionSurface(sideLeafWithoutFiber))), {
+    isSideQuestion: true,
+    conversationId: 'sq-client-1',
+    parentId: 'main-conv-1',
+    running: true
+  });
+  sideReduxRunning = false;
+
+  // sideQuestionTurns extracts userInput, plannerResponse and notifyUser. Text stays whole: the caller must redact before it truncates.
+  const turnsRes = JSON.parse(JSON.stringify(adapter.sideQuestionTurns(sideLeafWithoutFiber)));
+  assert.equal(turnsRes.stepCount, 5);
+  assert.equal(turnsRes.turns.length, 2);
+  assert.deepEqual(turnsRes.turns[0], { user: 'First side question', assistant: 'First side answer' });
+  assert.equal(turnsRes.turns[1].user, 'Second side question');
+  assert.equal(turnsRes.turns[1].assistant, `${longBody}\nTail notification`);
+
+  // Side question without own agentState must NEVER inherit parent's running state or turns.
+  assert.deepEqual(JSON.parse(JSON.stringify(adapter.sideQuestionSurface(emptySideEl))), {
+    isSideQuestion: true,
+    conversationId: 'sq-empty-2',
+    parentId: 'main-conv-1',
+    running: false
+  });
+  const emptyTurnsRes = JSON.parse(JSON.stringify(adapter.sideQuestionTurns(emptySideEl)));
+  assert.deepEqual(emptyTurnsRes, { turns: [], stepCount: 0 });
+
+  // Main composer returns null for both side-question helpers.
+  assert.equal(adapter.sideQuestionSurface(mainComposerEl), null);
+  assert.equal(adapter.sideQuestionTurns(mainComposerEl), null);
+
+  adapter.dispose();
+});
+
+test('prompt rewrites keep file references and slash commands as real composer nodes', () => {
+  const text = value => ({ type: 'text', text: value });
+  const root = (...children) => ({ root: { type: 'root', children: [{ type: 'paragraph', children }] } });
+  const chip = (trigger, value, data) => ({ trigger, value, data: { data: JSON.stringify(data) }, type: 'contextScopeItemMention', version: 1 });
+  const file = chip('@', 'contextScopeItemMention', { file: { absoluteUri: 'file:///home/someone/secret-client/app%20one.js' } });
+  const slash = chip('/', 'compact', { slashCommand: { info: { name: 'compact' } } });
+  let content;
+  const editor = { getEditorState: () => ({ toJSON: () => content }), setEditorState(next) { content = next; return true; }, focus() {} };
+  const context = vm.createContext({
+    location: { pathname: '/' }, document: { querySelector: () => null, querySelectorAll: () => [] }, setTimeout, clearTimeout,
+    LN: items => JSON.stringify(root(...items.map(({ chunk }) => text(chunk.value)))),
+    IJ: (_, json) => JSON.parse(json)
+  });
+  vm.runInContext(readFileSync(new URL('../lib/native-client.js', import.meta.url), 'utf8'), context);
+  const adapter = context.__agyNativeAdapter;
+  const read = (...nodes) => { content = root(...nodes); return adapter.composerReferences(adapter.readComposerDraft(editor).snapshot); };
+  const nodes = () => JSON.parse(JSON.stringify(content.root.children[0].children));
+
+  // The model sees a readable token without the local path, and the original nodes come back around the new text.
+  let draft = read(slash, text(' fix '), file, text(' please'));
+  assert.equal(draft.text, '{{ref1}} fix {{ref2}} please');
+  assert.deepEqual(Array.from(draft.references, ref => ref.label), ['/compact', '@app one.js (file)']);
+  assert.equal(adapter.applyComposerRewrite('{{ref1}} Find why {{ ref2 }} fails.', draft.references, editor), ' Find why  fails.');
+  assert.deepEqual(nodes(), [slash, text(' Find why '), file, text(' fails.')]);
+
+  // A lost reference writes nothing. A leading slash command is put back first even if the model moved or dropped it.
+  draft = read(slash, text(' fix '), file);
+  const before = nodes();
+  assert.equal(adapter.applyComposerRewrite('{{ref1}} Fix the crash.', draft.references, editor), '');
+  assert.deepEqual(nodes(), before);
+  assert.equal(typeof adapter.applyComposerRewrite('Fix {{ref2}} with {{ref1}} now.', draft.references, editor), 'string');
+  assert.deepEqual(nodes(), [slash, text(' Fix '), file, text(' with now.')]);
+
+  // A repeated token becomes its label, so one reference never turns into two.
+  draft = read(text('fix '), file);
+  adapter.applyComposerRewrite('Fix {{ref1}}. Only {{ref1}}.', draft.references, editor);
+  assert.deepEqual(nodes(), [text('Fix '), file, text('. Only '), text('@app one.js (file)'), text('.')]);
+
+  // A typed command is protected too, a literal token in the draft does not collide, and plain drafts carry nothing.
+  draft = read(text('/plan add login'));
+  assert.equal(draft.text, '{{ref1}} add login');
+  assert.equal(adapter.applyComposerRewrite('Add a login page.', draft.references, editor), '/plan Add a login page.');
+  assert.equal(read(text('render {{ref1}} in '), file).text, 'render {{ref1}} in {{refx1}}');
+  assert.equal(read(text('look in /usr/bin')).references.length, 0);
+  assert.equal(read(text('/usr/bin/node crashes')).references.length, 0);
+  adapter.dispose();
+});

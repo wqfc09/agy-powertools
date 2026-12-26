@@ -8,12 +8,12 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.43%2B-0f172a" height="20" alt="Antigravity 2.33-2.43+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
   <!-- plugin-badges:end -->
-  <p><a href="../README.md">简体中文</a> | <a href="README_ZH_TW.md">繁體中文</a> | <a href="../README_EN.md">English</a> | <a href="README_FR.md">Français</a> | <a href="README_JA.md">日本語</a> | <strong>한국어</strong> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_RU.md">Русский</a> | <a href="README_VI.md">Tiếng Việt</a> | <a href="README_PT_BR.md">Português (BR)</a> | <a href="README_TR.md">Türkçe</a> | <a href="README_TH.md">ไทย</a></p>
+  <p><a href="../README.md">简体中文</a> | <a href="README_ZH_TW.md">繁體中文</a> | <a href="../README_EN.md">English</a> | <a href="README_FR.md">Français</a> | <a href="README_JA.md">日本語</a> | <strong>한국어</strong> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_RU.md">Русский</a> | <a href="README_VI.md">Tiếng Việt</a> | <a href="README_PT_BR.md">Português (BR)</a> | <a href="README_TR.md">Türkçe</a> | <a href="README_TH.md">ไทย</a> | <a href="README_AR.md">العربية</a></p>
   <p>
     <a href="#스크린샷">스크린샷</a> |
     <a href="#주요-기능">주요 기능</a> |
@@ -327,6 +327,80 @@ sh ./install.sh
 
 ## 변경 이력
 
+### v2.21.0-beta.29
+
+**새 기능**
+- **language** Antigravity가 이미 같은 언어로 표시되면 공식 번역을 우선 사용하고 플러그인은 빠진 문구만 채웁니다 (#859)
+- **subagents** 사용자 지정 제공업체의 모델별로 외부 하위 에이전트가 사용할 컨텍스트 길이를 설정할 수 있습니다
+- **files** Option / Alt 키를 누른 채 파일을 클릭하면 기본 앱으로 바로 열 수 있습니다 (PR #869)
+- **mods** 동반 플러그인 페이지에서 설치된 추천 플러그인의 업데이트를 확인할 수 있습니다. 새 버전만 알려 주며 자동으로 설치하지 않습니다 (#856, PR #866)
+- **remote-control** "다른 기기 대화의 사용량" 스위치 추가. 해당 대화가 느리게 로드되면 끌 수 있으며 기본값은 켜짐입니다 (#845)
+
+**버그 수정**
+- **quota** 크리스마스 초기화처럼 주기 중간에 할당량이 복구된 뒤 추정 금액이 지나치게 높거나 `-`로 표시되는 문제 수정 (#862, #865)
+- **quota** 할당량이 몇 분 늦게 차감되면 다른 기기의 사용량으로 오인해 추정치가 높아지는 문제 수정 (#857)
+- **compatibility** 성능이 낮은 컴퓨터에서 시작 후 플러그인이 표시되지 않고 호환되지 않는다고 잘못 알리는 문제 수정 (#858)
+- **fonts** 글꼴 목록의 스크롤 막대를 끌 때 멈출 수 있는 문제 수정 (#838)
+- **remote-control** 다른 기기의 대화에서 이전 메시지를 불러올 때 멈추는 문제 개선 (#845)
+- **progress** 이후 대화가 끝난 뒤에도 작업 진행률에 이전 미완료 목록이 남아 있는 문제 수정 (#864)
+- **sync** 동기화 폴더의 트래픽을 줄이고, 데이터가 많으면 동기화 간격을 자동으로 늘립니다 (#850)
+
+### v2.21.0-beta.28
+
+**새 기능**
+- **quota** 주간 할당량 소비 곡선이 한 주 전체 기록을 유지하고 눈금과 날짜를 표시하며, 마우스를 올리면 각 시점의 남은 할당량을 볼 수 있습니다 (#854, PR #855)
+
+**버그 수정**
+- **fonts** 설치된 글꼴이 많을 때 글꼴 목록을 열면 앱이 멈추는 문제 수정 (#838, PR #848)
+- **remote-control** 다른 기기의 대화가 계속 로딩 중으로 표시되고 이전 메시지도 자주 불러오지 못하는 문제 수정 (#845, PR #849)
+
+### v2.21.0-beta.27
+
+**새 기능**
+- **sidebar** 사이드바에 기기 전환기를 추가해 프로젝트, 대화, 고정 및 진행 중인 대화를 기기별로 필터링할 수 있습니다. 기본값은 꺼짐 (#805, PR #846)
+- **quota** 로컬 오프라인 할당량 기록을 하나씩 삭제할 수 있습니다. 이 기기의 기록만 삭제되며 해당 계정으로 다시 로그인하면 다시 표시됩니다 (#842)
+- **subagents** ‘항상 위 권한 사용’ 스위치를 추가했습니다. 켜면 하위 에이전트가 설정에서 선택한 권한으로 고정되고 메인 대화에서 낮출 수 없습니다. 기본값은 꺼짐 (#836)
+
+<details>
+<summary>v2.21.0-beta.26 / v2.20.0</summary>
+
+### v2.21.0-beta.26
+
+**버그 수정**
+- **accounts** 할당량을 모두 썼는데도 소량이 남은 것으로 표시될 때 계정이 자동 전환되지 않던 문제를 수정했습니다. Orchestrator (Neon / Carbon) 및 사용자 지정 공급자 모델에서도 후보 계정을 찾고, 현재 모델을 지원하지 않는 계정은 건너뜁니다 (#833)
+- **auto-allow** Antigravity 자체의 한국어 등 영어가 아닌 인터페이스에서 권한 요청 자동 허용이 작동하지 않던 문제 수정 (#840)
+- **providers** 세션 ID가 없어 CommandCode 요청이 거부되던 문제 수정 (#839)
+- **updates** 외부 하위 에이전트가 실행되는 동안 자동 업데이트를 미뤄 진행 중인 작업이 중단되지 않도록 수정 (PR #844)
+- **install** `.gemini`가 exFAT 드라이브에 있을 때 설치와 업데이트가 실패하던 문제 수정 (#843)
+- **git** 태그와 이름이 같은 브랜치가 입력창 목록에 잘못 표시되고 전환되지 않던 문제 수정 (PR #834)
+
+### v2.21.0-beta.25
+
+**버그 수정**
+- **prompt-enhance** 프롬프트 향상 후 `@파일` 참조와 슬래시 명령이 사라지던 문제 수정. 질문 초안은 질문으로 유지되며 코드 변경 요청으로 바뀌지 않습니다
+- **overview** 배율이 다른 디스플레이 사이로 창을 옮긴 뒤 오른쪽 개요 패널이 사라지던 문제 수정 (PR #832)
+- **proxy** 비밀번호만 있는 프록시가 앱 내 재시작 후 비밀번호를 잃고 연결되지 않던 문제 수정 (PR #827)
+- **subagents** 다른 대화가 외부 하위 에이전트 대기를 이어받은 뒤에도 완료 시 원래 대화가 깨어나던 문제 수정 (#828)
+- **drafts** 목록, 제목, 인용이 포함된 메시지를 보낸 뒤 전송을 확인할 수 없다는 잘못된 경고가 뜨던 문제 수정 (PR #831)
+
+### v2.21.0-beta.24
+
+**새 기능**
+- **intent** 사이드 질문(`/btw`) 입력창에서 의도 예측을 지원합니다. 기존 입력창 의도 예측 스위치를 따르며 `Tab` 으로 제안을 적용합니다 (#793, PR #811)
+- **docs** 아랍어 가이드 추가 (#566, PR #809)
+
+**버그 수정**
+- **translate** 사고가 끝난 뒤 블록 전체가 다시 번역되던 문제 수정. 번역된 단락은 유지하고 빠진 부분만 번역합니다 (#822)
+- **remote-control** 긴 Remote Control 대화에서 컨텍스트, 속도, 사용량이 표시되지 않던 문제 수정. 매우 긴 대화에서는 여전히 표시되지 않을 수 있습니다 (PR #810)
+- **quota** 다중 계정이 꺼져 있고 계정 이메일을 읽을 수 없을 때 서로 다른 계정의 주간 할당량 기록이 영향을 주던 문제 수정 (#814)
+
+### v2.21.0-beta.23
+
+**버그 수정**
+- **compat** Antigravity 2.43.0 의 설정 행 구조 변경에 대응해 업데이트 후 호환성 보호로 플러그인이 로드되지 않던 문제를 수정 (#817, #819, PR #812)
+- **i18n** Antigravity 2.42+ / 2.43.0 공식 다국어 UI 에서 사이드바 그룹 스타일 동기화, 우클릭 메뉴, 최종 답변만 복사, 실시간 세션 상태 감지 및 터키어 소요 시간 라벨 인식을 수정 (PR #821)
+- **subagents** macOS 에서 작업 영역이 심볼릭 링크 경로에 있을 때 외부 서브에이전트 상대 경로 이미지 검증이 오작동하던 문제를 수정
+
 ### v2.21.0-beta.22
 
 **새 기능**
@@ -356,9 +430,6 @@ sh ./install.sh
 - **intent** 입력 의도 예측에서 Gemini 추론 모델의 출력 토큰 한도를 높여 빈 제안이 반환되던 문제 수정 (#795, PR #796)
 - **companion** 설정 변경, 창 포커스 복귀, 워커 완료 시 동반 어댑터 한도를 자동으로 새로 고침 (PR #790)
 - **macos** 이름이 변경되었거나 재패키징된 Antigravity.app을 파일명 외에 앱 식별자로도 인식하도록 수정 (PR #786)
-
-<details>
-<summary>v2.21.0-beta.19 / v2.20.0</summary>
 
 ### v2.21.0-beta.19
 

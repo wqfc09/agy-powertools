@@ -2371,6 +2371,12 @@ test('PR #738: native-host enriches local snapshots read-only from accounts.json
   assert.equal(observeReply.snapshots['offline@example.com'].alias, '主力账号');
   assert.equal(vaultAccessed, 0, 'Read-only quota snapshot enrichment must never touch credential vault');
 
+  const afterRemove = await rpc('quota.removeSnapshot', undefined, { accountKey: 'offline@example.com' });
+  assert.equal(afterRemove.removed, true);
+  assert.deepEqual(Object.keys(afterRemove.snapshots), ['live@example.com']);
+  assert.deepEqual(Object.keys((await rpc('quota.history', undefined, {})).snapshots), ['live@example.com']);
+  assert.equal(JSON.parse(readFileSync(join(dataDir, 'accounts.json'), 'utf8')).accounts.length, 1, 'Saved accounts stay untouched');
+
   const detected = await rpc('beta.detectLocalProviders', undefined, {});
   assert.equal(detectCalls, 1);
   assert.equal(detected.ok, true);
@@ -2461,3 +2467,271 @@ test('beta.detectLocalProviders returns SSH_UNSUPPORTED on SSH remote windows wi
     });
   }
 });
+
+test('Issue #793: beta.predictIntent mode="side" skips completion cache and disk transcripts, isolates concurrent abortPredict, and writes nothing to disk', async t => {
+  const appDataDir = mkdtempSync(join(tmpdir(), 'agy-side-host-appdata-'));
+  t.after(() => rmSync(appDataDir, { recursive: true, force: true }));
+  // Seed a real transcript.jsonl at the exact path resolveIntentTurns reads.
+  const logsDir = join(appDataDir, 'brain', 'conv-main-disk', '.system_generated', 'logs');
+  mkdirSync(logsDir, { recursive: true });
+  writeFileSync(join(logsDir, 'transcript.jsonl'), [
+    { step_index: 1, type: 'USER_INPUT', content: 'DISK ONLY USER' },
+    { step_index: 2, type: 'PLANNER_RESPONSE', content: 'DISK ONLY ASSISTANT' }
+  ].map(record => JSON.stringify(record)).join('\n') + '\n');
+
+  const predictCalls = [];
+  let pendingMain = null;
+  let pendingSide = null;
+  const intentPredictor = {
+    async predict(params) {
+      predictCalls.push({
+        conversationId: params.conversationId,
+        turnId: params.turnId,
+        turns: params.turns,
+        signal: params.signal
+      });
+      if (!Array.isArray(params.turns) || !params.turns.length) {
+        return { ok: true, skipped: true, suggestion: '' };
+      }
+      if (params.turnId === 'hold-main') {
+        return new Promise(resolve => {
+          pendingMain = { params, resolve };
+          params.signal?.addEventListener('abort', () => resolve({ ok: false, aborted: true, suggestion: '' }), { once: true });
+        });
+      }
+      if (params.turnId === 'hold-side') {
+        return new Promise(resolve => {
+          pendingSide = { params, resolve };
+          params.signal?.addEventListener('abort', () => resolve({ ok: false, aborted: true, suggestion: '' }), { once: true });
+        });
+      }
+      const prefix = params.turns[0]?.user || 'reply';
+      return { ok: true, suggestion: `Next for ${prefix}`, suggestions: [`Next for ${prefix}`] };
+    },
+    clear() {}
+  };
+
+  const aiProvidersStore = {
+    resolveModel: () => ({
+      ok: true,
+      protocol: 'openai',
+      baseUrl: 'http://127.0.0.1:11434/v1',
+      apiKey: '',
+      model: 'mock-predict-model',
+      provider: { id: 'mock' }
+    })
+  };
+
+  const { rpc, dataDir } = await startHost(t, {
+    env: { ANTIGRAVITY_APP_DATA_DIR: appDataDir },
+    settings: {
+      enabled: true,
+      betaComposerPredict: true,
+      betaAiPredictModel: 'mock::mock-predict-model'
+    },
+    evaluateProbe: () => ({ result: { value: { isHub: true } } }),
+    options: { intentPredictor, aiProvidersStore }
+  });
+
+  const snapshotFiles = dir => readdirSync(dir, { recursive: true }).sort();
+  const initialDataFiles = snapshotFiles(dataDir);
+  const initialAppDataFiles = snapshotFiles(appDataDir);
+
+  // 1) Prove normal main mode genuinely reads the seeded disk transcript.jsonl when turns is empty.
+  const mainFromDisk = await rpc('beta.predictIntent', undefined, {
+    reqId: 'main-req-disk',
+    conversationId: 'conv-main-disk',
+    turnId: 'main-disk-t1',
+    turns: [],
+    forceRefresh: true,
+    language: 'en'
+  });
+  assert.equal(mainFromDisk.ok, true);
+  assert.equal(mainFromDisk.suggestion, 'Next for DISK ONLY USER');
+  assert.ok(
+    predictCalls.at(-1).turns.some(turn => turn.user === 'DISK ONLY USER' && turn.assistant === 'DISK ONLY ASSISTANT'),
+    'Normal main mode must load non-empty turns from transcript.jsonl on disk'
+  );
+
+  // 2) Populate main completedIntentPredictions queue for conv-main-disk.
+  const mainCompleted = await rpc('beta.predictIntent', undefined, {
+    conversationId: 'conv-main-disk',
+    completed: true,
+    turns: [{ user: 'Main completed Q', assistant: 'Main completed A' }],
+    language: 'en'
+  });
+  assert.equal(mainCompleted.ok, true);
+  assert.ok(mainCompleted.suggestion.startsWith('Next for '));
+
+  // 3) mode="side" with the same conversationId MUST skip completedIntentPredictions and use frontend turns directly.
+  const sideSameId = await rpc('beta.predictIntent', undefined, {
+    reqId: 'side-req-1',
+    mode: 'side',
+    conversationId: 'conv-main-disk',
+    turnId: 'side-t1',
+    turns: [{ user: 'Side DOM Q', assistant: 'Side DOM A' }],
+    language: 'en'
+  });
+  assert.equal(sideSameId.ok, true);
+  assert.equal(sideSameId.suggestion, 'Next for Side DOM Q');
+  assert.equal(sideSameId.cached, undefined);
+
+  // 4) mode="side" with the exact same conversationId and empty turns MUST skip disk transcript.jsonl and return skipped=true.
+  const sideEmpty = await rpc('beta.predictIntent', undefined, {
+    reqId: 'side-req-empty',
+    mode: 'side',
+    conversationId: 'conv-main-disk',
+    turnId: 'side-empty',
+    turns: [],
+    language: 'en'
+  });
+  assert.equal(sideEmpty.ok, true);
+  assert.equal(sideEmpty.skipped, true);
+  assert.equal(sideEmpty.suggestion, '');
+  assert.deepEqual(predictCalls.at(-1).turns, []);
+
+  // 4) Synthetic sq: and empty conversationIds + rc~ Remote Control main coexist safely.
+  const sideSynthetic = await rpc('beta.predictIntent', undefined, {
+    reqId: 'side-req-synth',
+    mode: 'side',
+    conversationId: 'sq:rc~agent1~conv9',
+    turnId: 'sq-t1',
+    turns: [{ user: 'Side synthetic Q', assistant: 'Side synthetic A' }],
+    language: 'en'
+  });
+  assert.equal(sideSynthetic.ok, true);
+  assert.equal(sideSynthetic.suggestion, 'Next for Side synthetic Q');
+
+  const sideBlankId = await rpc('beta.predictIntent', undefined, {
+    reqId: 'side-req-blank',
+    mode: 'side',
+    conversationId: '',
+    turnId: 'sq-blank',
+    turns: [{ user: 'Side blank id Q', assistant: 'Side blank id A' }],
+    language: 'en'
+  });
+  assert.equal(sideBlankId.ok, true);
+  assert.equal(sideBlankId.suggestion, 'Next for Side blank id Q');
+
+  const rcMain = await rpc('beta.predictIntent', undefined, {
+    reqId: 'main-req-rc',
+    conversationId: 'rc~agent1~conv9',
+    turnId: 'rc-t1',
+    turns: [{ user: 'RC main Q', assistant: 'RC main A' }],
+    language: 'en'
+  });
+  assert.equal(rcMain.ok, true);
+  assert.equal(rcMain.suggestion, 'Next for RC main Q');
+
+  // 5) Concurrent main + side predictions: aborting side reqId MUST NOT abort main reqId.
+  const mainPromise = rpc('beta.predictIntent', undefined, {
+    reqId: 'concurrent-main-1',
+    conversationId: 'rc~agent1~conv9',
+    turnId: 'hold-main',
+    turns: [{ user: 'Hold main', assistant: 'Main waiting' }],
+    language: 'en'
+  });
+  const sidePromise = rpc('beta.predictIntent', undefined, {
+    reqId: 'concurrent-side-1',
+    mode: 'side',
+    conversationId: 'sq:rc~agent1~conv9',
+    turnId: 'hold-side',
+    turns: [{ user: 'Hold side', assistant: 'Side waiting' }],
+    language: 'en'
+  });
+  await new Promise(resolve => setTimeout(resolve, 25));
+  assert.ok(pendingMain && pendingSide, 'Both concurrent requests should be in-flight');
+
+  const abortSideRes = await rpc('beta.abortPredict', undefined, { reqId: 'concurrent-side-1' });
+  assert.deepEqual(abortSideRes, { ok: true, aborted: true });
+  const sideResult = await sidePromise;
+  assert.equal(sideResult.aborted, true);
+  assert.equal(pendingMain.params.signal.aborted, false, 'Aborting side request must not abort main request');
+
+  pendingMain.resolve({ ok: true, suggestion: 'Main survived side abort', suggestions: ['Main survived side abort'] });
+  const mainResult = await mainPromise;
+  assert.equal(mainResult.ok, true);
+  assert.equal(mainResult.suggestion, 'Main survived side abort');
+
+  // 6) Verify 100% memory-only: zero new cache files written to dataDir or appDataDir.
+  assert.deepEqual(snapshotFiles(dataDir), initialDataFiles, 'No files may be written to host dataDir');
+  assert.deepEqual(snapshotFiles(appDataDir), initialAppDataFiles, 'No files may be written to appDataDir');
+});
+
+test('#835 native host attaches local externalRuntimeBusy to state replies and defers automatic update.install', async t => {
+  const appDataDir = mkdtempSync(join(tmpdir(), 'agy-host-835-'));
+  const previous = process.env.ANTIGRAVITY_APP_DATA_DIR;
+  process.env.ANTIGRAVITY_APP_DATA_DIR = appDataDir;
+  t.after(() => {
+    if (previous === undefined) delete process.env.ANTIGRAVITY_APP_DATA_DIR;
+    else process.env.ANTIGRAVITY_APP_DATA_DIR = previous;
+    rmSync(appDataDir, { recursive: true, force: true });
+  });
+  const conversationId = 'conv-835';
+  const logs = join(appDataDir, 'brain', conversationId, '.system_generated', 'logs');
+  mkdirSync(logs, { recursive: true });
+  writeFileSync(join(logs, 'transcript.jsonl'), '{}\n');
+
+  const installCalls = [];
+  const { rpc, dataDir } = await startHost(t, {
+    evaluateProbe: () => ({ result: { value: { isHub: true } } }),
+    options: {
+      settings: { get: () => ({ enabled: true, autoCheckUpdates: true, autoInstallUpdates: true, updateChannel: 'stable' }) },
+      parseSessionData: id => ({ conversationId: id, requests: [] }),
+      installUpdate: async opts => {
+        installCalls.push(opts);
+        return { status: 'preparing', version: opts.expectedVersion, attemptId: opts.attemptId };
+      }
+    }
+  });
+
+  const workerFile = join(dataDir, 'external-workers', 'live-status', 'codex_host_835.json');
+  const writeWorker = status => {
+    mkdirSync(join(dataDir, 'external-workers', 'live-status'), { recursive: true });
+    writeFileSync(workerFile, JSON.stringify({
+      updatedAt: Date.now(),
+      record: status === 'running'
+        ? { sessionId: 'codex_host_835', runId: 'run_h1', status: 'running', pid: process.pid, startedAt: Date.now() - 1000, updatedAt: Date.now() }
+        : { sessionId: 'codex_host_835', runId: 'run_h1', status: 'completed', finishedAt: Date.now(), updatedAt: Date.now() }
+    }));
+  };
+
+  // 1. 活跃子代理存在时，自动安装被拒绝并返回 external-workers-active，state 也附带 externalRuntimeBusy: true。
+  writeWorker('running');
+  const deferred = await rpc('update.install', undefined, {
+    version: '2.99.0',
+    automatic: true,
+    attemptId: 'attempt-835-1',
+    channel: 'stable'
+  });
+  assert.deepEqual(deferred, { status: 'skipped', reason: 'external-workers-active' });
+  assert.equal(installCalls.length, 0);
+
+  const busyState = await rpc('state', undefined, { conversationId });
+  assert.equal(busyState.externalRuntimeBusy, true);
+  const unchangedBusy = await rpc('state', undefined, { conversationId, knownRev: busyState.stateRev });
+  assert.equal(unchangedBusy.unchanged, true);
+  assert.equal(unchangedBusy.externalRuntimeBusy, true);
+
+  // 2. 手动更新（无 automatic）在有活跃子代理时不受阻塞且不传 automatic。
+  const manual = await rpc('update.install', undefined, { version: '2.99.0' });
+  assert.equal(manual.status, 'preparing');
+  assert.equal(installCalls.length, 1);
+  assert.equal(installCalls[0].automatic, undefined);
+
+  // 3. 子代理完成后，实时检测立即放行自动更新并透传 automatic: true，同时刷新缓存后的 state 返回 false。
+  writeWorker('completed');
+  const auto = await rpc('update.install', undefined, {
+    version: '2.99.0',
+    automatic: true,
+    attemptId: 'attempt-835-2',
+    channel: 'stable'
+  });
+  assert.equal(auto.status, 'preparing');
+  assert.equal(installCalls.length, 2);
+  assert.equal(installCalls[1].automatic, true);
+
+  const idleState = await rpc('state', undefined, { conversationId, knownRev: busyState.stateRev });
+  assert.equal(idleState.externalRuntimeBusy, undefined);
+});
+

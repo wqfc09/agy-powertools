@@ -334,6 +334,25 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 
 ## Sürüm Notları
 
+### v2.21.0-beta.38
+
+**Hata Düzeltmeleri**
+- **ai** Yapay zekâ hizmeti yalnızca akışlı çıktıyı desteklediğinde veya önce düşünen bazı modellerde niyet tahmini ve istem geliştirmenin sonuç vermemesi düzeltildi (#952, PR #953)
+- **privacy** Yapıştırılan isteklerdeki çerezlerin ve bazı oturum belirteçlerinin yapay zekâ hizmetine gönderilmeden önce gizlenmemesi düzeltildi (#955, PR #956)
+
+### v2.21.0-beta.37
+
+**Yeni Özellikler**
+- **accounts** Otomatik hesap geçişi artık görevlerin bitmesini beklemeden yapılabilir. Varsayılan olarak kapalıdır. Açıldığında kota sınıra ulaşır ulaşmaz geçiş yapılır; çalışan konuşmalar ve alt ajanlar durdurulur (#951)
+
+**Hata Düzeltmeleri**
+- **quota** Yeni döngünün hemen başında yoğun kullanımda %100 kota tahmininin - olarak kalması düzeltildi (PR #942)
+- **subagents** Swarm üyeleri arka plan görevlerini beklerken kenar çubuğunda alt görev sayısının eksik görünmesi düzeltildi (PR #948)
+- **subagents** Codex alt ajan panelinin araç çağrısından sonra aynı metni iki kez göstermesi düzeltildi (#945, PR #946)
+- **sidebar** Web’deki Remote Control üzerinden görüntülenen konuşmaların kenar çubuğu grubundan kaybolması veya okunmamış kalması düzeltildi (PR #949)
+- **requests** Dar pencerelerde istek tablosunun yatay kaydırma gerektirmesi düzeltildi (#950)
+- **files** Hücrede tırnak işareti olduğunda CSV önizlemesinin dosyanın kalanını tek hücreye koyması düzeltildi (PR #944)
+
 ### v2.21.0-beta.36
 
 **Yeni Özellikler**
@@ -346,6 +365,9 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 - **sidebar** Kenar çubuğundaki önizleme kartının arkasında Antigravity’nin kendi kartının kısa süre görünmesi düzeltildi (#938)
 - **requests** Bazı dillerde istek tablosundaki metinlerin üst üste binmesi düzeltildi (#939, PR #940)
 - **files** Hücrede satır sonu olduğunda CSV önizlemesinin sütunları yanlış ayırması düzeltildi (PR #935)
+
+<details>
+<summary>v2.21.0-beta.35 / v2.20.0</summary>
 
 ### v2.21.0-beta.35
 
@@ -380,9 +402,6 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 - **accounts** Kota bitti mesajı İngilizce olmadığında hesabın bazen otomatik olarak değişmemesi düzeltildi
 - **subagents** Kimi K3, GLM-5.4, MiniMax M4 ve Qwen4 için bağlam uzunluğunun çok küçük gösterilmesi ve konuşmanın erken sıkıştırılabilmesi düzeltildi (#912)
 - **subagents** Yardımcı eklenti yavaş başladığında alt ajan modellerinin yüklenmemesi düzeltildi (#909)
-
-<details>
-<summary>v2.21.0-beta.33 / v2.20.0</summary>
 
 ### v2.21.0-beta.33
 
